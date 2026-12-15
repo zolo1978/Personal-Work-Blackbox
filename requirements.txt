@@ -2,10 +2,17 @@
 # Python 3.11+
 
 # ===== 采集层 =====
-pynput>=1.7.6              # 键盘/鼠标监听（WH_KEYBOARD_LL 封装）
-pywin32>=306               # Win32 API 调用（窗口追踪、剪贴板、空闲检测）
-uiautomation>=2.0.18       # UIA 焦点控件文本采集（真实上屏文本，可选）
-comtypes>=1.2.0            # UIA 采集线程 COM 初始化（可选，uiautomation 依赖）
+pynput>=1.7.6              # macOS 键盘采集；Windows 钩子里用于按键枚举
+
+# Windows 额外依赖（仅 win32 安装）。也可：pip install ".[windows]"
+# pywin32：窗口 / 剪贴板 / 空闲；uiautomation + comtypes：UIA 真实上屏文本
+pywin32>=306 ; sys_platform == "win32"
+uiautomation>=2.0.18 ; sys_platform == "win32"
+comtypes>=1.2.0 ; sys_platform == "win32"
+
+# macOS 采集（仅 darwin 安装）：前台窗口、空闲、剪贴板
+pyobjc-framework-Cocoa>=10.3 ; sys_platform == "darwin"
+pyobjc-framework-Quartz>=10.3 ; sys_platform == "darwin"
 
 # ===== 存储层 =====
 # SQLite 为 Python 内置，无需额外安装

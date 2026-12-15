@@ -9,6 +9,8 @@
 
 **v5.5.4 已发布（2026-12-02）**：修复截图回看「在文件夹中显示」打开错误位置的问题，exe 重打包并发布 Release（Latest）。本机运行的就是该版。
 
+**macOS 采集（源码，未打 .app）**：`src/main.py` 在 darwin 上改用 NSWorkspace / Quartz / pynput / NSPasteboard。UIA、WPS COM、截图/OCR、开机自启在 macOS 关闭。中文输入只记录已上屏字符。pywin32 与 uiautomation 改为仅 Windows 安装。SQLite、配置、报告、pywebview 未改。
+
 **本版解决的事**：
 - 根因：原实现 `subprocess.run(["explorer", f"/select,{path}"])` 拼出 `explorer "/select,D:\AI 学习\...\x.jpg"`，引号包住整个 `/select,path`；explorer 非标准参数解析，中文/空格路径下 `/select` 失效，实际打开「文档」→ 用户看不到图片（2026-12-02 实测复现）
 - 方案：改用 Windows Shell API `SHParseDisplayName` + `SHOpenFolderAndSelectItems`（`BlackboxAPI._reveal_with_shell`），正确打开目录并选中文件；文件缺失返回明确错误，API 失败降级 `os.startfile(目录)`；前端显示错误反馈

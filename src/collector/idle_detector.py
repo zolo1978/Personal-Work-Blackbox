@@ -12,8 +12,15 @@ from typing import Callable
 
 logger = logging.getLogger(__name__)
 
-user32 = ctypes.windll.user32
-kernel32 = ctypes.windll.kernel32
+user32 = None
+kernel32 = None
+_HAS_WIN_API = False
+try:
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    _HAS_WIN_API = True
+except Exception:
+    logger.warning("Win32 空闲 API 不可用，Windows 空闲检测将不采集")
 
 
 class IdleState(Enum):
@@ -101,6 +108,8 @@ class IdleDetector:
     @staticmethod
     def _get_last_input_time() -> float | None:
         """获取最后一次输入的时间戳"""
+        if not _HAS_WIN_API or user32 is None or kernel32 is None:
+            return None
         class LASTINPUTINFO(ctypes.Structure):
             _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
 

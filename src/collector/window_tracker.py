@@ -12,16 +12,24 @@ from typing import Callable
 
 logger = logging.getLogger(__name__)
 
-# Win32 API 声明
-user32 = ctypes.windll.user32
-kernel32 = ctypes.windll.kernel32
-psapi = ctypes.windll.psapi
+# Win32 API 声明。macOS / Linux 上没有 windll，导入本模块只为复用 WindowContext。
+user32 = None
+kernel32 = None
+psapi = None
+_HAS_WIN_API = False
+try:
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    psapi = ctypes.windll.psapi
 
-user32.GetForegroundWindow.restype = wintypes.HWND
-user32.GetWindowTextW.argtypes = [wintypes.HWND, ctypes.c_wchar_p, ctypes.c_int]
-user32.GetWindowTextW.restype = ctypes.c_int
-user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
-user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, ctypes.c_wchar_p, ctypes.c_int]
+    user32.GetWindowTextW.restype = ctypes.c_int
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    _HAS_WIN_API = True
+except Exception:
+    logger.warning("Win32 窗口 API 不可用，Windows 窗口追踪将不采集")
 
 # 进程权限
 PROCESS_QUERY_INFORMATION = 0x0400
@@ -103,6 +111,8 @@ class WindowTracker:
 
     def _capture_context(self) -> WindowContext:
         """捕获当前前台窗口上下文"""
+        if not _HAS_WIN_API or user32 is None:
+            return WindowContext()
         hwnd = user32.GetForegroundWindow()
         if not hwnd:
             return WindowContext()
@@ -127,6 +137,8 @@ class WindowTracker:
     @staticmethod
     def _get_process_name(pid: int) -> str:
         """通过 PID 获取进程名"""
+        if not _HAS_WIN_API or kernel32 is None or psapi is None:
+            return ""
         try:
             PROCESS_FLAGS = PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
             handle = kernel32.OpenProcess(PROCESS_FLAGS, False, pid)

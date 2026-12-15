@@ -8,8 +8,12 @@ from dataclasses import dataclass, field
 from threading import Event, Thread
 from typing import Callable
 
-import win32clipboard
-import win32con
+try:
+    import win32clipboard
+    import win32con
+except ImportError:  # 非 Windows：类定义仍可导入，读取时返回空
+    win32clipboard = None  # type: ignore[assignment]
+    win32con = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
 
@@ -93,6 +97,8 @@ class ClipboardMonitor:
     @staticmethod
     def _read_clipboard() -> str | None:
         """读取剪贴板文本内容（使用 pywin32，64 位安全）"""
+        if win32clipboard is None or win32con is None:
+            return None
         try:
             win32clipboard.OpenClipboard()
             try:

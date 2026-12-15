@@ -66,10 +66,10 @@ def ensure_config():
     logger.info("已生成默认配置（请手动配置 API Key）: %s", config_file)
     return config_file
 
-from src.collector.clipboard_monitor import ClipboardMonitor, ClipboardRecord
-from src.collector.idle_detector import IdleDetector, IdleState
-from src.collector.keyboard_hook import KeyEvent, KeyboardHook
-from src.collector.window_tracker import WindowContext, WindowTracker
+from src.collector.clipboard_monitor import ClipboardRecord
+from src.collector.idle_detector import IdleState
+from src.collector.keyboard_hook import KeyEvent
+from src.collector.window_tracker import WindowContext
 from src.config.settings import Settings
 from src.processor.app_classifier import AppClassifier
 from src.processor.input_buffer import InputBuffer
@@ -87,11 +87,69 @@ from src.storage.models import (
 logger = logging.getLogger(__name__)
 
 
+def load_collectors(platform: str | None = None):
+    """按操作系统选择采集后端。
+
+    darwin 使用 NSWorkspace / Quartz / pynput / NSPasteboard。
+    win32 使用现有 Win32 钩子与 pywin32。
+    其他系统仍导入 Windows 类，便于在没有采集后端的环境里导入和测试；
+    这些类在缺少 Win32 API 时不采集。
+    """
+    plat = platform if platform is not None else sys.platform
+    if plat == "darwin":
+        from src.collector.darwin_clipboard import DarwinClipboardMonitor as ClipboardMonitor
+        from src.collector.darwin_idle import DarwinIdleDetector as IdleDetector
+        from src.collector.darwin_keyboard import DarwinKeyboardHook as KeyboardHook
+        from src.collector.darwin_window import DarwinWindowTracker as WindowTracker
+    else:
+        from src.collector.clipboard_monitor import ClipboardMonitor
+        from src.collector.idle_detector import IdleDetector
+        from src.collector.keyboard_hook import KeyboardHook
+        from src.collector.window_tracker import WindowTracker
+    return WindowTracker, IdleDetector, KeyboardHook, ClipboardMonitor
+
+
+WindowTracker, IdleDetector, KeyboardHook, ClipboardMonitor = load_collectors()
+
+
+def register_login_item() -> None:
+    """开机自启。
+
+    macOS 不注册 LaunchAgent。Windows 不在进程内写注册表，
+    仍按 docs/开机自启动方法.txt 由用户手动配置。
+    """
+    if sys.platform == "darwin":
+        logger.info("macOS 不注册开机自启")
+        return
+
+
+def apply_platform_limits(settings) -> None:
+    """macOS 关闭 UIA、WPS COM、截图/OCR，并且不注册开机自启。
+
+    只改内存中的配置，不写回 config.yaml。
+    """
+    if sys.platform != "darwin":
+        return
+    collection = settings.collection
+    collection["uia_capture_enabled"] = False
+    collection["com_capture_enabled"] = False
+    collection["accurate_mode"] = False
+    screenshot = settings.config.setdefault("screenshot", {})
+    screenshot["enabled"] = False
+    screenshot["ocr_enabled"] = False
+    register_login_item()
+    logger.info(
+        "macOS：已关闭 UIA、WPS COM、截图/OCR 与开机自启。"
+        "中文输入只记录已上屏字符，不记录组字过程"
+    )
+
+
 class BlackboxEngine:
     """核心引擎：协调采集 → 处理 → 存储"""
 
     def __init__(self, config_path: str | Path | None = None):
         self._settings = Settings.get_instance(config_path)
+        apply_platform_limits(self._settings)
         self._settings.ensure_dirs()
 
         # 初始化各层组件
@@ -146,7 +204,12 @@ class BlackboxEngine:
         # 就会彻底失效（进程起不来、页面永不加载 → 白屏），故选 UiaWorkerCapture。
         self._uia_capture = None
         self._accurate_mode = bool(self._settings.collection.get("accurate_mode", True))
-        if self._accurate_mode and self._settings.collection.get("uia_capture_enabled", True):
+        # UIA / WPS COM 仅 Windows。macOS 由 apply_platform_limits 关掉开关，这里再挡一层。
+        if (
+            sys.platform == "win32"
+            and self._accurate_mode
+            and self._settings.collection.get("uia_capture_enabled", True)
+        ):
             try:
                 from src.collector.capture_router import CaptureRouter
                 from src.collector.uia_worker_capture import UiaWorkerCapture
@@ -270,8 +333,8 @@ class BlackboxEngine:
         )
         self._idle_detector.start()
 
-        # 启动活动窗口截图采集（独立线程；隐私模式/黑名单时自动跳过）
-        if self._settings.get("screenshot.enabled", False):
+        # 启动活动窗口截图采集（仅 Windows；macOS 关闭截图与 OCR）
+        if sys.platform == "win32" and self._settings.get("screenshot.enabled", False):
             try:
                 from src.collector.screenshot_capture import ScreenshotCapture
                 from src.ai.vision_summary import VisionSummary
