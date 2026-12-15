@@ -25,12 +25,12 @@ export function Sidebar({
 }) {
   return (
     <aside
-      className="w-[240px] shrink-0 flex flex-col h-full border-r border-black/[0.07] select-none"
+      className="w-[216px] shrink-0 flex flex-col h-full border-r border-black/[0.07] select-none"
       style={{ background: "rgba(236,236,240,0.9)", backdropFilter: "blur(20px) saturate(1.8)" }}
     >
-      <div className="px-4 pt-5 pb-3">
-        <div className="flex items-center gap-3">
-          <img src={logo} alt="WorkTrace" className="w-9 h-9 rounded-lg shrink-0 shadow-sm" />
+      <div className="px-3.5 pt-4 pb-2">
+        <div className="flex items-center gap-2.5">
+          <img src={logo} alt="WorkTrace" className="w-8 h-8 rounded-lg shrink-0 shadow-sm" />
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-[var(--wt-text)] leading-tight">职迹 WorkTrace</p>
             <p className="text-[11px] text-[var(--wt-text-muted)] leading-tight">您的私有工作黑盒</p>
@@ -63,7 +63,7 @@ export function Sidebar({
         </form>
       </div>
 
-      <nav className="flex-1 px-3 space-y-2 overflow-y-auto">
+      <nav className="flex-1 px-2.5 space-y-1.5 overflow-y-auto">
         {navGroups.map((grp) => (
           <div key={grp.group}>
             <p className="text-[10px] font-semibold text-[var(--wt-text-muted)] uppercase tracking-wider px-3 mb-1 mt-1">
@@ -76,7 +76,7 @@ export function Sidebar({
                   <button
                     key={key}
                     onClick={() => onNavigate(key)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all ${
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
                       isActive
                         ? "bg-white/70 text-[var(--wt-text)] shadow-sm"
                         : "text-[var(--wt-text-secondary)] hover:bg-black/[0.05]"

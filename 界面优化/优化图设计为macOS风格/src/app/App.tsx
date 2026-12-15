@@ -427,7 +427,7 @@ export default function App() {
           {view === "report" && (
             <>
               {/* Toolbar */}
-              <div className="flex items-center gap-4 px-6 h-12 shrink-0 border-b border-[var(--wt-border)] bg-white">
+              <div className="flex items-center gap-3 px-4 h-11 shrink-0 border-b border-[var(--wt-border)] bg-white">
                 <div className="flex gap-0.5 bg-[var(--wt-bg)] rounded-md p-1">
                   {REPORT_TABS.map((t) => (
                     <button
@@ -521,14 +521,15 @@ export default function App() {
               {reportTab === "insight" ? (
                 <InsightsView api={api} />
               ) : (
-              <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-                <div>
-                  <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight">
-                    {tabTitle} · {dateLabel}
+              <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">
+                    {tabTitle}
+                    <span className="font-medium text-[var(--wt-text-tertiary)]"> · {dateLabel}</span>
                   </h1>
-                  <p className="text-[11px] text-[var(--wt-text-muted)] mt-0.5">
+                  <p className="text-[11px] text-[var(--wt-text-muted)] shrink-0 tabular-nums">
                     {report
-                      ? `模型 ${report.model_used} · 生成于 ${report.generated_at.slice(0, 16).replace("T", " ")}`
+                      ? `模型 ${report.model_used} · ${report.generated_at.slice(0, 16).replace("T", " ")}`
                       : "暂无报告，点击「生成报告」"}
                   </p>
                 </div>
@@ -556,27 +557,12 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="wt-print-area rounded-xl border border-[var(--wt-border)] bg-white p-5 shadow-sm">
+                <div className="wt-print-area rounded-xl border border-[var(--wt-border)] bg-white px-5 py-4 shadow-sm">
                   {reportLoading ? (
-                    <p className="text-[12px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
+                    <p className="text-[13px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
                   ) : report?.markdown ? (
                     <>
-                    <div
-                      className="text-[12.5px] text-[var(--wt-text)] leading-relaxed
-                        [&_h1]:text-[17px] [&_h1]:font-semibold [&_h1]:mt-1 [&_h1]:mb-2
-                        [&_h2]:text-[14px] [&_h2]:font-semibold [&_h2]:mt-3 [&_h2]:mb-1.5
-                        [&_h3]:text-[13px] [&_h3]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1
-                        [&_p]:my-1.5
-                        [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5
-                        [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5
-                        [&_li]:my-0.5
-                        [&_strong]:font-semibold
-                        [&_code]:bg-black/5 [&_code]:px-1 [&_code]:rounded [&_code]:text-[11.5px]
-                        [&_pre]:bg-black/5 [&_pre]:p-2.5 [&_pre]:rounded-lg [&_pre]:my-2 [&_pre]:overflow-x-auto
-                        [&_hr]:my-3 [&_hr]:border-black/10
-                        [&_a]:text-[var(--wt-accent)] [&_a]:underline
-                        [&_blockquote]:border-l-2 [&_blockquote]:border-black/15 [&_blockquote]:pl-3 [&_blockquote]:text-[var(--wt-text-tertiary)]"
-                    >
+                    <div className="wt-md">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{report.markdown}</ReactMarkdown>
                     </div>
                     {chartState === "loading" && (
@@ -635,25 +621,25 @@ export default function App() {
         </main>
 
         {/* ===== Right panel ===== */}
-        <aside className="w-[320px] shrink-0 flex flex-col h-full overflow-y-auto border-l border-[var(--wt-border)] bg-[var(--wt-bg-sidebar)] px-4 py-4 space-y-4">
+        <aside className="w-[292px] shrink-0 flex flex-col h-full overflow-y-auto border-l border-[var(--wt-border)] bg-[var(--wt-bg-sidebar)] px-3 py-3 space-y-3">
           {/* 录制状态 */}
-          <div className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm">
+          <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <p className="text-[11px] font-semibold text-[var(--wt-text)]">录制状态</p>
               <Badge variant={recBadge.variant}>{recBadge.text}</Badge>
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-[10px] py-0.5">
+            <div className="space-y-0.5">
+              <div className="flex items-center justify-between text-[12px] py-0.5">
                 <span className="text-[var(--wt-text-muted)]">今日时长</span>
-                <span className="text-[var(--wt-text)] font-medium">{status ? fmtDuration(status.recording_seconds) : "-"}</span>
+                <span className="text-[var(--wt-text)] font-medium tabular-nums">{status ? fmtDuration(status.recording_seconds) : "-"}</span>
               </div>
-              <div className="flex items-center justify-between text-[10px] py-0.5">
+              <div className="flex items-center justify-between text-[12px] py-0.5">
                 <span className="text-[var(--wt-text-muted)]">片段数</span>
-                <span className="text-[var(--wt-text)] font-medium">{status?.segment_count?.toLocaleString() ?? "-"}</span>
+                <span className="text-[var(--wt-text)] font-medium tabular-nums">{status?.segment_count?.toLocaleString() ?? "-"}</span>
               </div>
-              <div className="flex items-center justify-between text-[10px] py-0.5">
+              <div className="flex items-center justify-between text-[12px] py-0.5">
                 <span className="text-[var(--wt-text-muted)]">启动时间</span>
-                <span className="text-[var(--wt-text)] font-medium">{status?.started_at ? status.started_at.slice(11, 16) : "--:--"}</span>
+                <span className="text-[var(--wt-text)] font-medium tabular-nums">{status?.started_at ? status.started_at.slice(11, 16) : "--:--"}</span>
               </div>
             </div>
 
@@ -710,12 +696,12 @@ export default function App() {
           </div>
 
           {/* 提示卡 */}
-          <div className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-1.5 mb-1.5">
+          <div className="rounded-xl border border-[var(--wt-border)] bg-white px-3 py-2.5 shadow-sm">
+            <div className="flex items-center gap-1.5 mb-1">
               <Activity className="w-3.5 h-3.5 text-[var(--wt-text-muted)]" />
-              <p className="text-[11px] font-semibold text-[var(--wt-text)]">使用提示</p>
+              <p className="text-[12px] font-semibold text-[var(--wt-text)]">使用提示</p>
             </div>
-            <p className="text-[10px] text-[var(--wt-text-muted)] leading-relaxed">
+            <p className="text-[11px] text-[var(--wt-text-muted)] leading-snug">
               右栏日历点选日期，蓝点=有采集、底色=有日报。周/月模式用左右箭头按周月切换。
             </p>
           </div>

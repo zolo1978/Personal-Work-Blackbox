@@ -210,3 +210,108 @@
     line-height: 1.5;
   }
 }
+
+/* 日报正文：章节可扫读，表格与列表收紧。打印区域复用同一套。 */
+.wt-md {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--wt-text);
+}
+.wt-md h1 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+.wt-md h2 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 16px 0 6px;
+  padding: 2px 0 2px 8px;
+  border-left: 3px solid var(--wt-accent);
+}
+.wt-md h1 + h2,
+.wt-md h2:first-child {
+  margin-top: 4px;
+}
+.wt-md h3 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 12px 0 4px;
+}
+.wt-md p {
+  margin: 4px 0;
+}
+.wt-md p:has(> strong:only-child) {
+  margin-top: 14px;
+  margin-bottom: 4px;
+}
+.wt-md ul,
+.wt-md ol {
+  margin: 4px 0 8px;
+  padding-left: 1.2rem;
+}
+.wt-md ul {
+  list-style: disc;
+}
+.wt-md ol {
+  list-style: decimal;
+}
+.wt-md li {
+  margin: 1px 0;
+}
+.wt-md li > p {
+  margin: 0;
+}
+.wt-md strong {
+  font-weight: 600;
+}
+.wt-md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 10px;
+  font-size: 13px;
+}
+.wt-md th,
+.wt-md td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--wt-border);
+  vertical-align: top;
+}
+.wt-md th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wt-text-secondary);
+  background: var(--wt-bg);
+}
+.wt-md code {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.wt-md pre {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin: 8px 0;
+  overflow-x: auto;
+}
+.wt-md hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+.wt-md a {
+  color: var(--wt-accent);
+  text-decoration: underline;
+}
+.wt-md blockquote {
+  border-left: 2px solid rgba(0, 0, 0, 0.15);
+  padding-left: 12px;
+  color: var(--wt-text-tertiary);
+  margin: 8px 0;
+}

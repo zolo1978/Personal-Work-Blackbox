@@ -95,7 +95,7 @@ export function InsightsView({ api }: { api: BlackboxApi | null }) {
   const busy = phase === "loading" || phase === "generating"
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-5">
+    <div className="flex-1 overflow-y-auto px-5 py-3">
       {/* 洞察卡片 */}
       <div className="rounded-xl border border-[var(--wt-border)] bg-white p-5 shadow-sm"
            style={{ background: "linear-gradient(135deg, rgba(232,93,93,0.04), rgba(0,122,255,0.03))" }}>
@@ -151,7 +151,7 @@ export function InsightsView({ api }: { api: BlackboxApi | null }) {
                         {ins.title || meta.label}
                       </span>
                     </div>
-                    <p className="text-[12px] leading-relaxed text-[var(--wt-text-secondary)]">{ins.body}</p>
+                    <p className="text-[13px] leading-snug text-[var(--wt-text-secondary)]">{ins.body}</p>
                   </div>
                 )
               })}
