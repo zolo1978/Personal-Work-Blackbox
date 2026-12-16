@@ -16,6 +16,11 @@ import {
 import type { BlackboxApi, Note, NoteTag, NoteStats, InboxStatus } from "@/lib/pywebview";
 import { Empty } from "@/app/lib/utils";
 
+function captureNoteShortcut(): string {
+  const platform = typeof navigator === "undefined" ? "" : `${navigator.platform} ${navigator.userAgent}`;
+  return /Mac|iPhone|iPad/.test(platform) ? "⌘⌥I" : "Ctrl+Alt+I";
+}
+
 export function QuickNoteView({
   api,
   initialKeyword = "",
@@ -180,7 +185,7 @@ export function QuickNoteView({
           )}
         </div>
         <p className="text-[11px] text-[var(--wt-text-muted)] mt-1 leading-snug">
-          快速记录灵感 · Ctrl+Alt+I 随处呼出 · 回车保存 · 支持标签
+          快速记录灵感 · {captureNoteShortcut()} 随处呼出 · 回车保存 · 支持标签
         </p>
       </div>
 
@@ -321,7 +326,7 @@ export function QuickNoteView({
           <div className="flex items-start gap-2 min-w-0">
             <FolderOpen className="w-3.5 h-3.5 text-[var(--wt-accent)] shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[var(--wt-text)]">洞察收件箱目录</p>
+              <p className="text-[11px] font-medium text-[var(--wt-text)] whitespace-nowrap">洞察收件箱目录</p>
               <p className="text-[10px] text-[var(--wt-text-muted)] leading-snug mt-0.5">
                 速记保存时同步落盘为 Markdown，供「每日洞察」AI 蒸馏消费；留空 = 仅入库
               </p>

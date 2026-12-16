@@ -9,7 +9,7 @@
 
 **v5.5.4 已发布（2026-12-02）**：修复截图回看「在文件夹中显示」打开错误位置的问题，exe 重打包并发布 Release（Latest）。本机运行的就是该版。
 
-**macOS 采集（源码，未打 .app）**：`src/main.py` 在 darwin 上改用 NSWorkspace / Quartz / pynput / NSPasteboard。UIA、WPS COM、截图/OCR、开机自启在 macOS 关闭。中文输入只记录已上屏字符。pywin32 与 uiautomation 改为仅 Windows 安装。SQLite、配置、报告、pywebview 未改。键盘布局（TSM）只在主线程读取，监听失败不会退出进程。前端收紧了日报正文、驾驶舱、活动和统计的间距与字号，信息与操作未改。速记页在窄栏下标题与说明不再被统计块挤成逐字竖排，收件箱说明单独换行，列表随页面滚动。
+**macOS 采集（源码，未打 .app）**：`src/main.py` 在 darwin 上改用 NSWorkspace / Quartz / pynput / NSPasteboard。UIA、WPS COM、截图/OCR、开机自启在 macOS 关闭。中文输入只记录已上屏字符。pywin32 与 uiautomation 改为仅 Windows 安装。SQLite、配置、报告、pywebview 未改。键盘布局（TSM）只在主线程读取，监听失败不会退出进程。速记呼出在 macOS 上是 ⌘⌥I，Windows 仍是 Ctrl+Alt+I。窗口默认 1100×720（速记在这个尺寸排得开；900×600 会折行）。前端收紧了日报正文、驾驶舱、活动和统计的间距与字号，信息与操作未改。速记页在窄栏下标题与说明不再被统计块挤成逐字竖排，收件箱说明单独换行，列表随页面滚动。
 
 **本版解决的事**：
 - 根因：原实现 `subprocess.run(["explorer", f"/select,{path}"])` 拼出 `explorer "/select,D:\AI 学习\...\x.jpg"`，引号包住整个 `/select,path`；explorer 非标准参数解析，中文/空格路径下 `/select` 失效，实际打开「文档」→ 用户看不到图片（2026-12-02 实测复现）
