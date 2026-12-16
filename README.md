@@ -85,7 +85,7 @@ python -m src.main --no-tray  # 命令行模式
 
 或双击 `启动.bat`（自动检查依赖并启动）。
 
-macOS 使用同一条命令（Python 3.11+）。`pip install -r requirements.txt` 会安装 Cocoa / Quartz 绑定，并跳过 pywin32、uiautomation。采集前在「系统设置 → 隐私与安全性 → 辅助功能」中允许终端或 Python。中文输入只记录已经上屏的字符，组字过程不采集。UIA、WPS COM、截图、本地 OCR、开机自启在 macOS 上关闭。不提供 .app 打包。
+macOS 使用同一条命令（Python 3.11+）。`pip install -r requirements.txt` 会安装 Cocoa / Quartz 绑定，并跳过 pywin32、uiautomation。采集前在「系统设置 → 隐私与安全性 → 辅助功能」中允许终端或 Python。没有这项权限时进程继续运行，只是不记录按键。键盘布局在主线程读取。中文输入只记录已经上屏的字符，组字过程不采集。UIA、WPS COM、截图、本地 OCR、开机自启在 macOS 上关闭。不提供 .app 打包。
 
 ### 配置 API Key（推荐环境变量）
 

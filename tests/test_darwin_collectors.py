@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import inspect
+import threading
+
 from pynput import keyboard
 
 from src.collector.clipboard_monitor import ClipboardMonitor
 from src.collector.darwin_clipboard import DarwinClipboardMonitor
 from src.collector.darwin_idle import DarwinIdleDetector
+from src.collector import darwin_keyboard
 from src.collector.darwin_keyboard import DarwinKeyboardHook
 from src.collector.darwin_window import DarwinWindowTracker
 from src.collector.idle_detector import IdleDetector, IdleState
@@ -91,6 +95,138 @@ def test_darwin_keyboard_skips_hotkeys_when_disabled():
     hook._on_press(keyboard.Key.backspace)
     assert len(events) == 1
     assert events[0].is_backspace is True
+
+
+def test_layout_resolve_from_worker_runs_on_main_runner():
+    seen = []
+
+    def read_layout():
+        seen.append("read")
+        return ("kbd", b"layout")
+
+    def run_on_main(fn):
+        seen.append("hop")
+        return fn()
+
+    result = darwin_keyboard.resolve_keyboard_layout(
+        read_layout, run_on_main=run_on_main, on_main=False,
+    )
+    assert result == ("kbd", b"layout")
+    assert seen == ["hop", "read"]
+
+
+def test_layout_resolve_on_main_does_not_hop():
+    def run_on_main(_fn):
+        raise AssertionError("主线程不应该再派发")
+
+    result = darwin_keyboard.resolve_keyboard_layout(
+        lambda: ("kbd", b"layout"), run_on_main=run_on_main, on_main=True,
+    )
+    assert result == ("kbd", b"layout")
+
+
+def test_layout_resolve_failure_does_not_raise():
+    def read_layout():
+        raise RuntimeError("TSM")
+
+    assert darwin_keyboard.resolve_keyboard_layout(
+        read_layout, run_on_main=lambda fn: fn(), on_main=False,
+    ) is None
+
+
+def test_listener_loop_failure_does_not_escape():
+    darwin_keyboard.drive_listener(lambda: (_ for _ in ()).throw(RuntimeError("tap")))
+
+
+def test_listener_run_keeps_tsm_off_its_thread(monkeypatch):
+    """监听线程只复用已经取到的布局，不能再进 keycode_context。"""
+    source = inspect.getsource(darwin_keyboard._DarwinListener._run)
+    pump = inspect.getsource(darwin_keyboard._DarwinListener._pump)
+    assert "keycode_context" not in source
+    assert "keycode_context" not in pump
+    assert "ListenerMixin._run" in pump
+
+    monkeypatch.setattr(
+        darwin_keyboard, "_read_keyboard_layout",
+        lambda: (_ for _ in ()).throw(AssertionError("监听线程不能读布局")),
+    )
+    listener = darwin_keyboard._DarwinListener(
+        on_press=lambda _key: None, layout_context=("cached", b"layout"),
+    )
+
+    def fail_pump():
+        raise RuntimeError("辅助功能未授权")
+
+    listener._pump = fail_pump
+    listener._running = True
+    listener._run()
+    assert listener._context is None
+    assert listener._running is False
+
+
+def test_darwin_start_survives_listener_failure(monkeypatch):
+    monkeypatch.setattr(darwin_keyboard.sys, "platform", "darwin")
+    monkeypatch.setattr(darwin_keyboard, "resolve_keyboard_layout", lambda: ("kbd", b"layout"))
+
+    class Boom:
+        def __init__(self, *args, **kwargs):
+            self.daemon = False
+            self.running = False
+            self.layout_context = kwargs.get("layout_context")
+
+        def start(self):
+            raise RuntimeError("监听线程启动失败")
+
+    monkeypatch.setattr(darwin_keyboard, "_DarwinListener", Boom)
+    hook = DarwinKeyboardHook(on_event=lambda _event: None)
+    hook.start()
+    assert hook._installed is False
+    assert hook._listener is None
+    assert hook.is_alive is False
+
+
+def test_darwin_start_uses_main_thread_layout(monkeypatch):
+    monkeypatch.setattr(darwin_keyboard.sys, "platform", "darwin")
+    monkeypatch.setattr(darwin_keyboard, "resolve_keyboard_layout", lambda: ("kbd", b"layout"))
+    monkeypatch.setattr(DarwinKeyboardHook, "_log_accessibility", lambda self: None)
+    created = {}
+
+    class FakeListener:
+        def __init__(self, *args, **kwargs):
+            created["layout"] = kwargs.get("layout_context")
+            self.daemon = False
+            self.running = True
+
+        def start(self):
+            created["started"] = True
+
+    monkeypatch.setattr(darwin_keyboard, "_DarwinListener", FakeListener)
+    hook = DarwinKeyboardHook(on_event=lambda _event: None)
+    hook.start()
+    assert created == {"layout": ("kbd", b"layout"), "started": True}
+    assert hook._installed is True
+    assert hook.is_alive is True
+
+
+def test_worker_resolve_does_not_read_layout_on_worker_when_hop_fails():
+    """主线程派发失败时，不能退回在调用线程里读布局。"""
+    def read_layout():
+        raise AssertionError("不能在工作线程读布局")
+
+    def run_on_main(_fn):
+        raise TimeoutError("主线程没有响应")
+
+    box = []
+
+    def worker():
+        box.append(darwin_keyboard.resolve_keyboard_layout(
+            read_layout, run_on_main=run_on_main, on_main=False,
+        ))
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    thread.join()
+    assert box == [None]
 
 
 def test_darwin_clipboard_emits_on_change():
