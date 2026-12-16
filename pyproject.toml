@@ -9,6 +9,17 @@ description = "轻量化个人活动追踪与 AI 工作日志工具 · 隐私优
 requires-python = ">=3.11"
 readme = "README.md"
 
+[project.optional-dependencies]
+windows = [
+    "pywin32>=306",
+    "uiautomation>=2.0.18",
+    "comtypes>=1.2.0",
+]
+darwin = [
+    "pyobjc-framework-Cocoa>=10.3",
+    "pyobjc-framework-Quartz>=10.3",
+]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 

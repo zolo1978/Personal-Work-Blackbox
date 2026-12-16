@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from typing import Callable
 
 from pynput import keyboard
@@ -40,13 +41,27 @@ def _fix_to_unicode_ex_signature():
         logger.debug("修正 ToUnicodeEx 签名失败，继续尝试注册快捷键", exc_info=True)
 
 
+def capture_note_hotkey(platform: str | None = None) -> str:
+    """速记呼出快捷键。macOS 用 Command+Option+I，Windows 仍是 Ctrl+Alt+I。"""
+    if (platform or sys.platform) == "darwin":
+        return "<cmd>+<alt>+i"
+    return "<ctrl>+<alt>+i"
+
+
+def capture_note_hotkey_label(platform: str | None = None) -> str:
+    """与 capture_note_hotkey 对应的界面文案。"""
+    if (platform or sys.platform) == "darwin":
+        return "⌘⌥I"
+    return "Ctrl+Alt+I"
+
+
 class HotkeyManager:
     """全局快捷键管理器
 
     Ctrl+Alt+P: 暂停/恢复采集
     Ctrl+Alt+R: 导出今日日志
     Ctrl+Alt+N: 隐私模式
-    Ctrl+Alt+I: 速记（v5.4：唤起主窗口并聚焦速记输入框）
+    速记：Windows 为 Ctrl+Alt+I；macOS 为 ⌘⌥I（Command+Option+I）
     """
 
     def __init__(
@@ -66,14 +81,15 @@ class HotkeyManager:
         """注册全局快捷键"""
         _fix_to_unicode_ex_signature()
         try:
+            note_hotkey = capture_note_hotkey()
             self._listener = keyboard.GlobalHotKeys({
                 '<ctrl>+<alt>+p': self._on_toggle_pause,
                 '<ctrl>+<alt>+r': self._on_export,
                 '<ctrl>+<alt>+n': self._on_privacy_mode,
-                '<ctrl>+<alt>+i': self._on_capture_note,
+                note_hotkey: self._on_capture_note,
             })
             self._listener.start()
-            logger.info("全局快捷键已注册（Ctrl+Alt+P/R/N/I）")
+            logger.info("全局快捷键已注册（Ctrl+Alt+P/R/N，速记 %s）", capture_note_hotkey_label())
         except Exception:
             logger.exception("注册全局快捷键失败（不影响采集，仅快捷键不可用）")
 

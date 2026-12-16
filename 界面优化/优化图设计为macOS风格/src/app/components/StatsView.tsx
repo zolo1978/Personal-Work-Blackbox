@@ -28,9 +28,9 @@ export function StatsView({ api, date }: { api: BlackboxApi | null; date: string
   const maxActive = data && data.items.length ? Math.max(...data.items.map((i) => i.active_seconds), 1) : 1;
 
   return (
-    <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+    <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
       <div className="flex items-center gap-3 flex-wrap">
-        <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight">应用统计</h1>
+        <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">应用统计</h1>
         <div className="flex gap-1 bg-black/[0.06] rounded-full p-0.5">
           {(["today", "week", "month"] as const).map((rt) => (
             <button
@@ -59,12 +59,12 @@ export function StatsView({ api, date }: { api: BlackboxApi | null; date: string
         </div>
       </div>
       {data && (
-        <p className="text-[11px] text-[var(--wt-text-muted)]">
+        <p className="text-[12px] text-[var(--wt-text-muted)] tabular-nums">
           {data.range.start} ~ {data.range.end} · 总活跃 {fmtDuration(data.total_active)} · {data.items.length} 个应用
         </p>
       )}
 
-      <div className="rounded-xl border border-black/10 bg-white/70 p-4 space-y-3" style={{ backdropFilter: "blur(8px)" }}>
+      <div className="rounded-xl border border-black/10 bg-white/70 px-3.5 py-3 space-y-2" style={{ backdropFilter: "blur(8px)" }}>
         {loading ? (
           <p className="text-[12px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
         ) : data && data.items.length ? (
@@ -75,9 +75,9 @@ export function StatsView({ api, date }: { api: BlackboxApi | null; date: string
               : (it as { process_name?: string }).process_name || "未知应用";
             return (
             <div key={i}>
-              <div className="flex justify-between items-center text-[11px]">
+              <div className="flex justify-between items-baseline text-[13px] gap-3">
                 <span className="font-medium text-[var(--wt-text)] truncate">{label}</span>
-                <span className="text-[var(--wt-text-tertiary)] shrink-0 ml-2">
+                <span className="text-[12px] text-[var(--wt-text-tertiary)] shrink-0 tabular-nums">
                   {fmtDuration(it.active_seconds)} · {it.session_count} 次
                 </span>
               </div>

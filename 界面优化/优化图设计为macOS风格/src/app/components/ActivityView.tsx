@@ -184,9 +184,9 @@ export function ActivityView({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+    <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
       <div className="flex items-center gap-2 flex-wrap">
-        <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight">
+        <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">
           {mode === "search" ? `搜索“${q}”` : `活动明细 · ${date}`}
         </h1>
         {mode === "search" && (
@@ -226,7 +226,7 @@ export function ActivityView({
         )}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {loading ? (
           <p className="text-[12px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
         ) : mode === "search" ? (
@@ -267,25 +267,23 @@ export function ActivityView({
         ) : sessions.length ? (
           sessions.map((s) => (
             <div key={s.id} className="rounded-xl border border-black/10 bg-white/70 overflow-hidden">
-              <button onClick={() => openDetail(s.id)} className="w-full flex items-center justify-between p-3 text-left hover:bg-black/[0.02]">
+              <button onClick={() => openDetail(s.id)} className="w-full grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left hover:bg-black/[0.02]">
+                <span className="text-[12px] tabular-nums text-[var(--wt-text-muted)]">{s.start_time.slice(11, 16)}</span>
                 <div className="min-w-0">
-                  <p className="text-[12px] font-medium text-[var(--wt-text)] truncate flex items-center gap-1.5">
+                  <p className="text-[13px] font-medium text-[var(--wt-text)] truncate flex items-center gap-1.5">
                     {s.icon ? `${s.icon} ` : ""}{s.category || s.process_name || "未知应用"}
                     {s.segment_count != null && s.segment_count > 0 && (
-                      <span className="inline-block text-[9px] bg-[var(--wt-accent)] text-white px-1.5 py-0.5 rounded-full leading-none">
+                      <span className="inline-block text-[10px] bg-[var(--wt-accent)] text-white px-1.5 py-0.5 rounded-full leading-none">
                         {s.segment_count} 条输入
                       </span>
                     )}
                   </p>
-                  <p className="text-[10px] text-[var(--wt-text-muted)] truncate">{s.window_title || "（无窗口标题）"}</p>
+                  <p className="text-[11px] text-[var(--wt-text-muted)] truncate">{s.window_title || "（无窗口标题）"}</p>
                   {s.process_name && s.category && (
-                    <p className="text-[9px] text-[var(--wt-text-faint)] truncate">{s.process_name}</p>
+                    <p className="text-[11px] text-[var(--wt-text-faint)] truncate">{s.process_name}</p>
                   )}
                 </div>
-                <div className="text-right shrink-0 ml-2">
-                  <p className="text-[11px] font-medium text-[var(--wt-text)]">{fmtDuration(s.active_seconds)}</p>
-                  <p className="text-[10px] text-[var(--wt-text-muted)]">{s.start_time.slice(11, 16)}</p>
-                </div>
+                <span className="text-[12px] font-medium tabular-nums text-[var(--wt-text)]">{fmtDuration(s.active_seconds)}</span>
               </button>
               {expanded === s.id && (
                 <div className="px-3 pb-3 pt-2 border-t border-black/[0.06] space-y-1 max-h-52 overflow-y-auto">

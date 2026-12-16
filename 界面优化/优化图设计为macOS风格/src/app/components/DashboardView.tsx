@@ -50,28 +50,28 @@ export function DashboardView({
   const todayDuration = todayH > 0 ? `${todayH}h ${todayM}m` : `${todayM}m`;
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+    <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
       {/* 页头 */}
       <div>
-        <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight">驾驶舱</h1>
-        <p className="text-[11px] text-[var(--wt-text-muted)] mt-0.5">
+        <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">驾驶舱</h1>
+        <p className="text-[12px] text-[var(--wt-text-muted)] mt-0.5">
           {new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" })} · 工作全景概览
         </p>
       </div>
 
       {/* 指标卡片网格 */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-4 gap-2.5">
         {/* 今日采集 */}
         <button
           onClick={() => onNavigate("activity")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm hover:shadow-md transition-all text-left"
+          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
         >
-          <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 text-[var(--wt-accent)]" />
-            <span className="text-[10px] text-[var(--wt-text-muted)]">今日采集</span>
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <Clock className="w-3.5 h-3.5 text-[var(--wt-accent)]" />
+            <span className="text-[11px] text-[var(--wt-text-muted)]">今日采集</span>
           </div>
-          <p className="text-[22px] font-bold text-[var(--wt-text)] leading-tight">{todayDuration}</p>
-          <p className="text-[10px] text-[var(--wt-text-muted)] mt-1">
+          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{todayDuration}</p>
+          <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             {summary.today_segments.toLocaleString()} 个文本片段
           </p>
         </button>
@@ -79,14 +79,14 @@ export function DashboardView({
         {/* 待办 */}
         <button
           onClick={() => onNavigate("todo")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm hover:shadow-md transition-all text-left"
+          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
         >
-          <div className="flex items-center justify-between mb-2">
-            <CheckSquare className="w-4 h-4 text-[var(--wt-success)]" />
-            <span className="text-[10px] text-[var(--wt-text-muted)]">待办</span>
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <CheckSquare className="w-3.5 h-3.5 text-[var(--wt-success)]" />
+            <span className="text-[11px] text-[var(--wt-text-muted)]">待办</span>
           </div>
-          <p className="text-[22px] font-bold text-[var(--wt-text)] leading-tight">{summary.todo_pending}</p>
-          <p className="text-[10px] text-[var(--wt-text-muted)] mt-1">
+          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{summary.todo_pending}</p>
+          <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             待处理 · {summary.todo_done} 已完成
           </p>
         </button>
@@ -94,14 +94,14 @@ export function DashboardView({
         {/* 逾期 */}
         <button
           onClick={() => onNavigate("todo")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm hover:shadow-md transition-all text-left"
+          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
         >
-          <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="w-4 h-4 text-[var(--wt-danger)]" />
-            <span className="text-[10px] text-[var(--wt-text-muted)]">逾期</span>
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <AlertCircle className="w-3.5 h-3.5 text-[var(--wt-danger)]" />
+            <span className="text-[11px] text-[var(--wt-text-muted)]">逾期</span>
           </div>
-          <p className="text-[22px] font-bold text-[var(--wt-text)] leading-tight">{summary.todo_overdue}</p>
-          <p className="text-[10px] text-[var(--wt-text-muted)] mt-1">
+          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{summary.todo_overdue}</p>
+          <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             需关注 · 共 {summary.todo_total} 项
           </p>
         </button>
@@ -109,24 +109,24 @@ export function DashboardView({
         {/* 速记 */}
         <button
           onClick={() => onNavigate("quicknote")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm hover:shadow-md transition-all text-left"
+          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
         >
-          <div className="flex items-center justify-between mb-2">
-            <StickyNote className="w-4 h-4 text-[var(--wt-warning)]" />
-            <span className="text-[10px] text-[var(--wt-text-muted)]">速记</span>
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <StickyNote className="w-3.5 h-3.5 text-[var(--wt-warning)]" />
+            <span className="text-[11px] text-[var(--wt-text-muted)]">速记</span>
           </div>
-          <p className="text-[22px] font-bold text-[var(--wt-text)] leading-tight">{summary.note_count}</p>
-          <p className="text-[10px] text-[var(--wt-text-muted)] mt-1">
+          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{summary.note_count}</p>
+          <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             {summary.note_pinned} 条置顶
           </p>
         </button>
       </div>
 
       {/* 中间区域：左列快捷入口 + 右列最近报告 */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2.5">
         {/* 快捷入口 */}
-        <div className="col-span-2 rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm">
-          <p className="text-[12px] font-semibold text-[var(--wt-text)] mb-3">快捷入口</p>
+        <div className="col-span-2 rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm">
+          <p className="text-[13px] font-semibold text-[var(--wt-text)] mb-2">快捷入口</p>
           <div className="grid grid-cols-4 gap-2">
             {[
               { key: "report" as ViewKey, label: "生成报告", icon: FileText, color: "var(--wt-accent)" },
@@ -139,18 +139,18 @@ export function DashboardView({
               <button
                 key={key}
                 onClick={() => onNavigate(key)}
-                className="flex flex-col items-center gap-1.5 rounded-lg border border-[var(--wt-border)] p-3 hover:bg-[var(--wt-bg)] transition-all"
+                className="flex flex-col items-center gap-1 rounded-lg border border-[var(--wt-border)] px-2 py-2.5 hover:bg-[var(--wt-bg)] transition-all"
               >
                 <Icon className="w-4 h-4" style={{ color }} />
-                <span className="text-[11px] text-[var(--wt-text-secondary)] font-medium">{label}</span>
+                <span className="text-[12px] text-[var(--wt-text-secondary)] font-medium">{label}</span>
               </button>
             ))}
           </div>
         </div>
 
         {/* 最近报告 */}
-        <div className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm">
-          <p className="text-[12px] font-semibold text-[var(--wt-text)] mb-3">最近报告</p>
+        <div className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm">
+          <p className="text-[13px] font-semibold text-[var(--wt-text)] mb-2">最近报告</p>
           {summary.recent_reports.length === 0 ? (
             <p className="text-[11px] text-[var(--wt-text-muted)] py-4 text-center">暂无报告</p>
           ) : (
@@ -162,7 +162,7 @@ export function DashboardView({
                   className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[var(--wt-bg)] transition-all"
                 >
                   <FileText className="w-3.5 h-3.5 text-[var(--wt-accent)] shrink-0" />
-                  <span className="text-[11px] text-[var(--wt-text)] flex-1 text-left">
+                  <span className="text-[12px] text-[var(--wt-text)] flex-1 text-left tabular-nums">
                     {r.type === "daily" ? "日报" : r.type === "weekly" ? "周报" : "月报"} · {r.date.slice(5)}
                   </span>
                   <ChevronRight className="w-3 h-3 text-[var(--wt-text-muted)]" />
@@ -174,10 +174,10 @@ export function DashboardView({
       </div>
 
       {/* 今日进度条 */}
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-[12px] font-semibold text-[var(--wt-text)]">今日工作进度</p>
-          <span className="text-[11px] text-[var(--wt-text-muted)]">
+      <div className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[13px] font-semibold text-[var(--wt-text)]">今日工作进度</p>
+          <span className="text-[12px] text-[var(--wt-text-muted)] tabular-nums">
             {summary.todo_done} / {summary.todo_total} 完成
           </span>
         </div>
@@ -190,7 +190,7 @@ export function DashboardView({
             }}
           />
         </div>
-        <div className="flex items-center gap-4 mt-2 text-[10px] text-[var(--wt-text-muted)]">
+        <div className="flex items-center gap-4 mt-2 text-[11px] text-[var(--wt-text-muted)]">
           <span className="flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3 text-[var(--wt-success)]" />
             {summary.todo_done} 已完成

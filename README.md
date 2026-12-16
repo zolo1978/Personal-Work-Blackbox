@@ -85,6 +85,8 @@ python -m src.main --no-tray  # 命令行模式
 
 或双击 `启动.bat`（自动检查依赖并启动）。
 
+macOS 使用同一条命令（Python 3.11+）。`pip install -r requirements.txt` 会安装 Cocoa / Quartz 绑定，并跳过 pywin32、uiautomation。采集前在「系统设置 → 隐私与安全性 → 辅助功能」中允许终端或 Python。没有这项权限时进程继续运行，只是不记录按键。键盘布局在主线程读取。中文输入只记录已经上屏的字符，组字过程不采集。速记快捷键在 macOS 上是 ⌘⌥I（Command+Option+I），Windows 仍是 Ctrl+Alt+I。UIA、WPS COM、截图、本地 OCR、开机自启在 macOS 上关闭。不提供 .app 打包。
+
 ### 配置 API Key（推荐环境变量）
 
 为避免密钥明文落盘，推荐通过**环境变量**提供 AI 提供商的 API Key（环境变量优先级高于 `config.yaml`，加载时自动覆盖）。命名规则为 `{PROVIDER}_API_KEY`（大写），例如 `GLM_API_KEY`、`DEEPSEEK_API_KEY`、`OPENAI_API_KEY`、`OLLAMA_API_KEY`。

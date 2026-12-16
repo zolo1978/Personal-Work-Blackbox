@@ -400,12 +400,15 @@ def run_web():
     # 原因：部分机器 WebView2 损坏，窗口弹出但页面永远加载不出来（白屏），
     # 还会被系统标记为"未响应"。隐藏启动可保证用户永远看不到白屏窗口 ——
     # 要么正常显示，要么直接降级浏览器，中间无难看的过渡态。
+    # 外框跟驾驶舱截图一致。截图 2380×1378 是 2x（侧栏 logo 64px = 32px 的两倍），
+    # 点尺寸 1190×689。这里的宽高是窗口外框（含标题栏），内容区大约 1190×661：
+    # 左栏、四张指标、快捷入口和右栏日历都能同时看见。速记在这个宽度下输入行也不重叠。
     window = webview.create_window(
         title="职迹 WorkTrace",
         url=page_url,
         js_api=api,
-        width=1100,
-        height=720,
+        width=1190,
+        height=689,
         min_size=(900, 600),
         hidden=(mode == "auto"),
     )
@@ -438,7 +441,7 @@ def run_web():
             logger.exception("快捷键切换隐私模式失败")
 
     def _hk_capture_note():
-        """Ctrl+Alt+I：唤起主窗口并通知前端打开速记输入"""
+        """速记快捷键：唤起主窗口并通知前端打开速记输入（Windows Ctrl+Alt+I，macOS ⌘⌥I）"""
         try:
             window.show()
             window.restore()

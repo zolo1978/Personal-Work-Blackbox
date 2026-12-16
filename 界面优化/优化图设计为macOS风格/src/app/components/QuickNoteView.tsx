@@ -16,6 +16,20 @@ import {
 import type { BlackboxApi, Note, NoteTag, NoteStats, InboxStatus } from "@/lib/pywebview";
 import { Empty } from "@/app/lib/utils";
 
+function CaptureNoteShortcut() {
+  const platform = typeof navigator === "undefined" ? "" : `${navigator.platform} ${navigator.userAgent}`;
+  if (!/Mac|iPhone|iPad/.test(platform)) return <span>Ctrl+Alt+I</span>;
+  // 正文的 Inter / 苹方会抢先画出 ⌘⌥，字形是坏的。这里改用系统符号字体。
+  return (
+    <span
+      className="whitespace-nowrap"
+      style={{ fontFamily: '"Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols2", -apple-system, BlinkMacSystemFont, sans-serif' }}
+    >
+      {"\u2318\u2325I"}
+    </span>
+  );
+}
+
 export function QuickNoteView({
   api,
   initialKeyword = "",
@@ -152,19 +166,14 @@ export function QuickNoteView({
   const inbox = inboxStatus || stats?.inbox;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0">
+    <div className="flex-1 min-h-0 overflow-y-auto">
       {/* 页头 */}
       <div className="px-6 pt-5 pb-2 shrink-0">
-        <div className="flex items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight">速记</h1>
-            <p className="text-[11px] text-[var(--wt-text-muted)] mt-0.5">
-              快速记录灵感 · Ctrl+Alt+I 随处呼出 · 回车保存 · 支持标签
-            </p>
-          </div>
-          {/* 指标（v5.4） */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight shrink-0">速记</h1>
+          {/* 指标（v5.4）：单独成组，窄栏时整组换行，避免把标题挤成逐字竖排 */}
           {stats && (
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               {[
                 { label: "今日", value: stats.today },
                 { label: "本周", value: stats.week },
@@ -175,7 +184,7 @@ export function QuickNoteView({
                   key={m.label}
                   className="px-2.5 py-1 rounded-lg bg-white border border-[var(--wt-border)] text-center min-w-[52px]"
                 >
-                  <div className="text-[13px] font-semibold text-[var(--wt-text)] leading-tight">
+                  <div className="text-[13px] font-semibold text-[var(--wt-text)] leading-tight tabular-nums">
                     {m.value}
                   </div>
                   <div className="text-[9px] text-[var(--wt-text-muted)]">{m.label}</div>
@@ -184,23 +193,33 @@ export function QuickNoteView({
             </div>
           )}
         </div>
+        <p className="text-[11px] text-[var(--wt-text-muted)] mt-1 leading-snug">
+          快速记录灵感 · <CaptureNoteShortcut /> 随处呼出 · 回车保存 · 支持标签
+        </p>
       </div>
 
       {/* 输入区 */}
       <div className="px-6 pb-2 shrink-0">
         <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3 shadow-sm focus-within:ring-1 focus-within:ring-[var(--wt-accent)]/30">
-          <div className="flex items-end gap-2">
-            <StickyNote className="w-4 h-4 text-[var(--wt-text-muted)] shrink-0 mb-1.5" />
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              placeholder="快速记录一条速记...（Enter 保存 · Shift+Enter 换行）"
-              rows={1}
-              className="flex-1 resize-none outline-none text-[13px] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)] bg-transparent leading-relaxed"
-              style={{ minHeight: "24px", maxHeight: "80px" }}
-            />
+          <div className="flex items-center gap-2 min-w-0">
+            <StickyNote className="w-4 h-4 text-[var(--wt-text-muted)] shrink-0" />
+            <div className="flex-1 min-w-0">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  const el = e.target;
+                  el.style.height = "32px";
+                  el.style.height = `${Math.min(el.scrollHeight, 80)}px`;
+                }}
+                onKeyDown={onKeyDown}
+                placeholder="快速记录一条速记...（Enter 保存 · Shift+Enter 换行）"
+                rows={1}
+                className="wt-note-input block w-full resize-none overflow-hidden outline-none bg-transparent text-[13px] leading-5 text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)]"
+                style={{ height: "32px", maxHeight: "80px" }}
+              />
+            </div>
             <button
               onClick={addNote}
               disabled={!input.trim()}
@@ -224,7 +243,7 @@ export function QuickNoteView({
                 }
               }}
               placeholder="标签（可选，逗号分隔，如：客户,竞品）"
-              className="flex-1 bg-transparent outline-none text-[11px] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)]"
+              className="flex-1 min-w-0 bg-transparent outline-none text-[11px] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)]"
             />
             {notice && (
               <span
@@ -320,21 +339,21 @@ export function QuickNoteView({
       {/* 收件箱配置面板（v5.4） */}
       {showInboxCfg && (
         <div className="mx-6 mb-2 rounded-xl border border-[var(--wt-border)] bg-white p-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <FolderOpen className="w-3.5 h-3.5 text-[var(--wt-accent)] shrink-0" />
-            <span className="text-[11px] font-medium text-[var(--wt-text)]">
-              洞察收件箱目录
-            </span>
-            <span className="text-[10px] text-[var(--wt-text-muted)]">
-              速记保存时同步落盘为 Markdown，供「每日洞察」AI 蒸馏消费；留空 = 仅入库
-            </span>
+          <div className="flex items-start gap-2 min-w-0">
+            <FolderOpen className="w-3.5 h-3.5 text-[var(--wt-accent)] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[var(--wt-text)] whitespace-nowrap">洞察收件箱目录</p>
+              <p className="text-[10px] text-[var(--wt-text-muted)] leading-snug mt-0.5">
+                速记保存时同步落盘为 Markdown，供「每日洞察」AI 蒸馏消费；留空 = 仅入库
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-2 mt-2">
             <input
               value={inboxInput}
               onChange={(e) => setInboxInput(e.target.value)}
               placeholder="例如：D:\AI 学习\AI 蒸馏\每日洞察\00_收件箱"
-              className="flex-1 px-2.5 py-1.5 rounded-lg border border-[var(--wt-border)] bg-[var(--wt-bg)] outline-none text-[11px] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)] focus:ring-1 focus:ring-[var(--wt-accent)]/30"
+              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[var(--wt-border)] bg-[var(--wt-bg)] outline-none text-[11px] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)] focus:ring-1 focus:ring-[var(--wt-accent)]/30"
             />
             <button
               onClick={saveInbox}
@@ -367,7 +386,7 @@ export function QuickNoteView({
       )}
 
       {/* 速记列表 */}
-      <div className="flex-1 overflow-y-auto px-6 pb-5">
+      <div className="px-6 pb-5">
         {loading ? (
           <p className="text-[12px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
         ) : display.length === 0 ? (

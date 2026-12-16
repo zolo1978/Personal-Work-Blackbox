@@ -9,6 +9,8 @@
 
 **v5.5.4 已发布（2026-12-02）**：修复截图回看「在文件夹中显示」打开错误位置的问题，exe 重打包并发布 Release（Latest）。本机运行的就是该版。
 
+**macOS 采集（源码，未打 .app）**：`src/main.py` 在 darwin 上改用 NSWorkspace / Quartz / pynput / NSPasteboard。UIA、WPS COM、截图/OCR、开机自启在 macOS 关闭。中文输入只记录已上屏字符。pywin32 与 uiautomation 改为仅 Windows 安装。SQLite、配置、报告、pywebview 未改。键盘布局（TSM）只在主线程读取，监听失败不会退出进程。速记呼出在 macOS 上是 ⌘⌥I，Windows 仍是 Ctrl+Alt+I。窗口默认外框 1190×689（驾驶舱截图的 2x 点尺寸，左栏、主卡片和右栏日历同时可见；速记输入行在这个宽度下不重叠）。前端收紧了日报正文、驾驶舱、活动和统计的间距与字号，信息与操作未改。速记页在窄栏下标题与说明不再被统计块挤成逐字竖排，收件箱说明单独换行，列表随页面滚动。1100×720 下输入框包在可收缩的容器里，单行不出现横条，占位符和「保存」同一行、互不重叠；副标题的 ⌘⌥ 用 Apple Symbols，避免被正文的 Inter / 苹方画成坏字形。
+
 **本版解决的事**：
 - 根因：原实现 `subprocess.run(["explorer", f"/select,{path}"])` 拼出 `explorer "/select,D:\AI 学习\...\x.jpg"`，引号包住整个 `/select,path`；explorer 非标准参数解析，中文/空格路径下 `/select` 失效，实际打开「文档」→ 用户看不到图片（2026-12-02 实测复现）
 - 方案：改用 Windows Shell API `SHParseDisplayName` + `SHOpenFolderAndSelectItems`（`BlackboxAPI._reveal_with_shell`），正确打开目录并选中文件；文件缺失返回明确错误，API 失败降级 `os.startfile(目录)`；前端显示错误反馈
