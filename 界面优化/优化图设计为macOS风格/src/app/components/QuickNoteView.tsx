@@ -16,9 +16,18 @@ import {
 import type { BlackboxApi, Note, NoteTag, NoteStats, InboxStatus } from "@/lib/pywebview";
 import { Empty } from "@/app/lib/utils";
 
-function captureNoteShortcut(): string {
+function CaptureNoteShortcut() {
   const platform = typeof navigator === "undefined" ? "" : `${navigator.platform} ${navigator.userAgent}`;
-  return /Mac|iPhone|iPad/.test(platform) ? "⌘⌥I" : "Ctrl+Alt+I";
+  if (!/Mac|iPhone|iPad/.test(platform)) return <span>Ctrl+Alt+I</span>;
+  // 正文的 Inter / 苹方会抢先画出 ⌘⌥，字形是坏的。这里改用系统符号字体。
+  return (
+    <span
+      className="whitespace-nowrap"
+      style={{ fontFamily: '"Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols2", -apple-system, BlinkMacSystemFont, sans-serif' }}
+    >
+      {"\u2318\u2325I"}
+    </span>
+  );
 }
 
 export function QuickNoteView({
@@ -185,25 +194,32 @@ export function QuickNoteView({
           )}
         </div>
         <p className="text-[11px] text-[var(--wt-text-muted)] mt-1 leading-snug">
-          快速记录灵感 · {captureNoteShortcut()} 随处呼出 · 回车保存 · 支持标签
+          快速记录灵感 · <CaptureNoteShortcut /> 随处呼出 · 回车保存 · 支持标签
         </p>
       </div>
 
       {/* 输入区 */}
       <div className="px-6 pb-2 shrink-0">
         <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3 shadow-sm focus-within:ring-1 focus-within:ring-[var(--wt-accent)]/30">
-          <div className="flex items-end gap-2">
-            <StickyNote className="w-4 h-4 text-[var(--wt-text-muted)] shrink-0 mb-1.5" />
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              placeholder="快速记录一条速记...（Enter 保存 · Shift+Enter 换行）"
-              rows={1}
-              className="flex-1 min-w-0 resize-none outline-none text-[13px] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)] bg-transparent leading-relaxed"
-              style={{ minHeight: "24px", maxHeight: "80px" }}
-            />
+          <div className="flex items-center gap-2 min-w-0">
+            <StickyNote className="w-4 h-4 text-[var(--wt-text-muted)] shrink-0" />
+            <div className="flex-1 min-w-0">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  const el = e.target;
+                  el.style.height = "32px";
+                  el.style.height = `${Math.min(el.scrollHeight, 80)}px`;
+                }}
+                onKeyDown={onKeyDown}
+                placeholder="快速记录一条速记...（Enter 保存 · Shift+Enter 换行）"
+                rows={1}
+                className="wt-note-input block w-full resize-none overflow-hidden outline-none bg-transparent text-[13px] leading-5 text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)]"
+                style={{ height: "32px", maxHeight: "80px" }}
+              />
+            </div>
             <button
               onClick={addNote}
               disabled={!input.trim()}

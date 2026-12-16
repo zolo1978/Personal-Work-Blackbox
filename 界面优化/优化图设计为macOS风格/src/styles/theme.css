@@ -211,6 +211,15 @@
   }
 }
 
+/* 速记输入框：WebKit 会在单行 textarea 上画出横条，压住占位符并盖住保存按钮。 */
+.wt-note-input {
+  scrollbar-width: none;
+}
+.wt-note-input::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 /* 日报正文：章节可扫读，表格与列表收紧。打印区域复用同一套。 */
 .wt-md {
   font-size: 14px;
