@@ -34,8 +34,6 @@ import {
   type SessionDetail,
   type SearchResult,
 } from "@/lib/pywebview";
-import logo from "@/assets/logo.png";
-
 // 导入拆分后的组件和工具
 import {
   type ViewKey,

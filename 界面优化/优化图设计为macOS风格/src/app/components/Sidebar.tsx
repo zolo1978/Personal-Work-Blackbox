@@ -2,7 +2,7 @@ import React from "react";
 import { Search, X } from "lucide-react";
 import { navGroups, type ViewKey } from "@/app/lib/utils";
 import type { Status } from "@/lib/pywebview";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.svg";
 
 // ==================== Sidebar（浅色左导航：分组结构，驾驶舱+速记新增） ====================
 

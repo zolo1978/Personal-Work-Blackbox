@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="职迹">
+  <defs>
+    <linearGradient id="wt-logo-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3C9BFF"/>
+      <stop offset="1" stop-color="#0071E3"/>
+    </linearGradient>
+  </defs>
+  <!-- 满铺色块，圆角由侧栏的 32px 容器裁切。一笔痕迹收到端点，不是闭合的环。 -->
+  <rect width="128" height="128" fill="url(#wt-logo-bg)"/>
+  <path d="M28 90 C50 84 64 68 84 52" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="98" cy="40" r="8" fill="#fff"/>
+</svg>

@@ -1,6 +1,6 @@
 import React from "react";
 import { Shield, Lock, Github, Mail, Database, EyeOff, Code2, Heart } from "lucide-react";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.svg";
 
 // ==================== 关于视图 ====================
 

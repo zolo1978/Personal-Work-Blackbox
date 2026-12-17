@@ -3,7 +3,7 @@ import { Zap, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
 import { Badge, LabelText } from "@/app/lib/utils";
 import { applyFontSize, getFontSize, FONT_SIZE_OPTIONS, type FontSize } from "@/app/lib/fontSize";
 import type { BlackboxApi, ApiConfig } from "@/lib/pywebview";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.svg";
 
 // ==================== 设置视图 ====================
 
