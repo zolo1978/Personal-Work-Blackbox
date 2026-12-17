@@ -31,7 +31,7 @@ export function MiniDonut({
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         {/* 底环 */}
-        <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth={stroke} />
+        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--wt-fill)" strokeWidth={stroke} />
         {/* 各段：dasharray=[段长, 周长-段长]，dashoffset 累积负偏移让段接续 */}
         {total > 0 &&
           segments.map((s, i) => {
@@ -43,7 +43,7 @@ export function MiniDonut({
                 cy={c}
                 r={r}
                 fill="none"
-                stroke={s.color}
+                style={{ stroke: s.color }}
                 strokeWidth={stroke}
                 strokeDasharray={`${len} ${C - len}`}
                 strokeDashoffset={-offset}

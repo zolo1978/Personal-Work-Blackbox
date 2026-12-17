@@ -83,7 +83,7 @@ export function GlobalSearchModal({
     icon: Icon, title, color, children,
   }: { icon: typeof FileText; title: string; color: string; children: React.ReactNode }) => (
     <div className="mb-1">
-      <div className="flex items-center gap-1.5 px-3 py-1.5 sticky top-0 bg-white z-10">
+      <div className="flex items-center gap-1.5 px-3 py-1.5 sticky top-0 bg-[var(--wt-surface)] z-10">
         <Icon className="w-3 h-3" style={{ color }} />
         <span className="text-[10px] font-semibold text-[var(--wt-text-muted)] uppercase tracking-wide">{title}</span>
       </div>
@@ -98,7 +98,7 @@ export function GlobalSearchModal({
 
       {/* 面板 */}
       <div
-        className="relative w-[560px] max-w-[90vw] rounded-2xl border border-[var(--wt-border)] bg-white shadow-2xl overflow-hidden"
+        className="relative w-[560px] max-w-[90vw] rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-surface)] shadow-2xl overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* 输入框 */}
@@ -132,7 +132,7 @@ export function GlobalSearchModal({
           )}
 
           {results.reports.length > 0 && (
-            <Section icon={FileText} title="报告" color="#007aff">
+            <Section icon={FileText} title="报告" color="var(--wt-accent)">
               {results.reports.map((r, i) => (
                 <button
                   key={`r${i}`}
@@ -151,7 +151,7 @@ export function GlobalSearchModal({
           )}
 
           {results.todos.length > 0 && (
-            <Section icon={CheckSquare} title="待办" color="#34c759">
+            <Section icon={CheckSquare} title="待办" color="var(--wt-success)">
               {results.todos.map((t) => (
                 <button
                   key={`t${t.id}`}
@@ -170,7 +170,7 @@ export function GlobalSearchModal({
           )}
 
           {results.notes.length > 0 && (
-            <Section icon={StickyNote} title="速记" color="#ff9500">
+            <Section icon={StickyNote} title="速记" color="var(--wt-warning)">
               {results.notes.map((n) => (
                 <button
                   key={`n${n.id}`}
@@ -189,7 +189,7 @@ export function GlobalSearchModal({
           )}
 
           {results.text_segments.length > 0 && (
-            <Section icon={Keyboard} title="输入记录" color="#af52de">
+            <Section icon={Keyboard} title="输入记录" color="var(--wt-purple)">
               {results.text_segments.map((s) => (
                 <button
                   key={`s${s.id}`}

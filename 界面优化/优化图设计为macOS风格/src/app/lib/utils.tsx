@@ -58,7 +58,7 @@ export function StatusDot({ status }: { status: "ok" | "warn" | "error" | "idle"
     ok: "var(--wt-success)",
     warn: "var(--wt-warning)",
     error: "var(--wt-danger)",
-    idle: "#8E8E93",
+    idle: "var(--wt-gray)",
   };
   return <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: colors[status] }} />;
 }
@@ -71,11 +71,11 @@ export function Badge({
   variant?: "default" | "blue" | "green" | "yellow" | "red";
 }) {
   const styles = {
-    default: "bg-black/[0.06] text-[var(--wt-text)]",
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-green-50 text-green-700",
-    yellow: "bg-orange-50 text-orange-600",
-    red: "bg-red-50 text-red-600",
+    default: "bg-[var(--wt-fill)] text-[var(--wt-text)]",
+    blue: "bg-[var(--wt-accent-bg)] text-[var(--wt-accent)]",
+    green: "bg-[var(--wt-success-bg)] text-[var(--wt-success-text)]",
+    yellow: "bg-[var(--wt-warning-bg)] text-[var(--wt-warning-text)]",
+    red: "bg-[var(--wt-danger-bg)] text-[var(--wt-danger-text)]",
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${styles[variant]}`}>
@@ -129,7 +129,7 @@ export function addMonths(s: string, n: number): string {
 export function Empty({ icon: Icon, text, hint }: { icon: typeof FileText; text: string; hint?: string }) {
   return (
     <div className="py-10 text-center">
-      <Icon className="w-8 h-8 text-[#d2d2d7] mx-auto mb-2" />
+      <Icon className="w-8 h-8 text-[var(--wt-text-faint)] mx-auto mb-2" />
       <p className="text-[12px] text-[var(--wt-text-muted)]">{text}</p>
       {hint && <p className="text-[11px] text-[var(--wt-text-faint)] mt-1">{hint}</p>}
     </div>

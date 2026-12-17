@@ -170,7 +170,7 @@ export function QuickNoteView({
       {/* 页头 */}
       <div className="px-6 pt-5 pb-2 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight shrink-0">速记</h1>
+          <h1 className="wt-title shrink-0">速记</h1>
           {/* 指标（v5.4）：单独成组，窄栏时整组换行，避免把标题挤成逐字竖排 */}
           {stats && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -182,7 +182,7 @@ export function QuickNoteView({
               ].map((m) => (
                 <div
                   key={m.label}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-[var(--wt-border)] text-center min-w-[52px]"
+                  className="wt-card px-2.5 py-1 text-center min-w-[52px]"
                 >
                   <div className="text-[13px] font-semibold text-[var(--wt-text)] leading-tight tabular-nums">
                     {m.value}
@@ -200,7 +200,7 @@ export function QuickNoteView({
 
       {/* 输入区 */}
       <div className="px-6 pb-2 shrink-0">
-        <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3 shadow-sm focus-within:ring-1 focus-within:ring-[var(--wt-accent)]/30">
+        <div className="wt-card p-3 focus-within:ring-2 focus-within:ring-[var(--wt-accent)]/25">
           <div className="flex items-center gap-2 min-w-0">
             <StickyNote className="w-4 h-4 text-[var(--wt-text-muted)] shrink-0" />
             <div className="flex-1 min-w-0">
@@ -223,7 +223,7 @@ export function QuickNoteView({
             <button
               onClick={addNote}
               disabled={!input.trim()}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-[var(--wt-accent)] text-white hover:brightness-110 disabled:opacity-40 transition-all shrink-0"
+              className="wt-btn wt-btn-primary shrink-0"
             >
               <Send className="w-3 h-3" />
               保存
@@ -261,7 +261,7 @@ export function QuickNoteView({
 
       {/* 工具栏 */}
       <div className="px-6 pb-2 flex items-center gap-2 flex-wrap shrink-0">
-        <div className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 bg-white border border-[var(--wt-border)]">
+        <div className="wt-search flex items-center gap-1.5 px-2.5 py-1">
           <Search className="w-3.5 h-3.5 text-[var(--wt-text-muted)]" />
           <input
             value={keyword}
@@ -272,11 +272,8 @@ export function QuickNoteView({
         </div>
         <button
           onClick={() => setFilterPinned((v) => !v)}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all border ${
-            filterPinned
-              ? "bg-[var(--wt-warning)] text-white border-transparent"
-              : "bg-white text-[var(--wt-text-secondary)] border-[var(--wt-border)] hover:bg-[var(--wt-bg)]"
-          }`}
+          data-active={filterPinned}
+          className="wt-chip"
         >
           <Pin className="w-3 h-3" />
           仅看置顶
@@ -286,11 +283,8 @@ export function QuickNoteView({
         <button
           onClick={() => setShowInboxCfg((v) => !v)}
           title={inbox?.dir || "未配置收件箱"}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all border ${
-            showInboxCfg
-              ? "bg-[var(--wt-accent)] text-white border-transparent"
-              : "bg-white text-[var(--wt-text-secondary)] border-[var(--wt-border)] hover:bg-[var(--wt-bg)]"
-          }`}
+          data-active={showInboxCfg}
+          className="wt-chip"
         >
           <Inbox className="w-3 h-3" />
           洞察收件箱
@@ -315,11 +309,8 @@ export function QuickNoteView({
             <button
               key={t.tag}
               onClick={() => pickTag(t.tag)}
-              className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all border ${
-                activeTag === t.tag
-                  ? "bg-[var(--wt-accent)] text-white border-transparent"
-                  : "bg-white text-[var(--wt-text-secondary)] border-[var(--wt-border)] hover:bg-[var(--wt-bg)]"
-              }`}
+              data-active={activeTag === t.tag}
+              className="wt-chip"
             >
               {t.tag}
               <span className="ml-1 opacity-60">{t.count}</span>
@@ -338,7 +329,7 @@ export function QuickNoteView({
 
       {/* 收件箱配置面板（v5.4） */}
       {showInboxCfg && (
-        <div className="mx-6 mb-2 rounded-xl border border-[var(--wt-border)] bg-white p-3 shrink-0">
+        <div className="wt-card mx-6 mb-2 p-3 shrink-0">
           <div className="flex items-start gap-2 min-w-0">
             <FolderOpen className="w-3.5 h-3.5 text-[var(--wt-accent)] shrink-0 mt-0.5" />
             <div className="min-w-0">
@@ -400,10 +391,8 @@ export function QuickNoteView({
             {display.map((note) => (
               <div
                 key={note.id}
-                className={`group flex items-start gap-2.5 rounded-xl border p-3 transition-all ${
-                  note.pinned
-                    ? "border-[var(--wt-warning)]/30 bg-[rgba(245,158,11,0.04)]"
-                    : "border-[var(--wt-border)] bg-white hover:shadow-sm"
+                className={`group wt-card flex items-start gap-2.5 p-3 ${
+                  note.pinned ? "ring-1 ring-[var(--wt-warning)]/40" : ""
                 }`}
               >
                 {/* 置顶/操作按钮列 */}
@@ -436,7 +425,7 @@ export function QuickNoteView({
                       </span>
                     )}
                     {note.source === "report" && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-[rgba(175,82,222,0.1)] text-[#af52de] font-medium">
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--wt-purple-bg)] text-[var(--wt-purple)] font-medium">
                         报告 {note.source_ref.slice(5)}
                       </span>
                     )}
@@ -458,7 +447,7 @@ export function QuickNoteView({
                           className={`text-[9px] px-1.5 py-0.5 rounded font-medium transition-all ${
                             activeTag === t
                               ? "bg-[var(--wt-accent)] text-white"
-                              : "bg-black/[0.05] text-[var(--wt-text-secondary)] hover:bg-black/[0.09]"
+                              : "bg-[var(--wt-fill)] text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill-strong)]"
                           }`}
                         >
                           #{t}

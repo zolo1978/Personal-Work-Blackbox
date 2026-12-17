@@ -74,14 +74,14 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-md border border-[var(--wt-border)] bg-white text-[12px] text-[var(--wt-text)] outline-none focus:border-[var(--wt-accent)] focus:ring-2 focus:ring-[var(--wt-accent)]/20";
+    "w-full px-3 py-2 rounded-md border border-[var(--wt-border)] bg-[var(--wt-surface)] text-[12px] text-[var(--wt-text)] outline-none focus:border-[var(--wt-accent)] focus:ring-2 focus:ring-[var(--wt-accent)]/20";
 
   return (
     <div className="flex-1 overflow-y-auto px-8 py-6 space-y-4 max-w-[720px]">
-      <h1 className="text-[22px] font-bold text-[var(--wt-text)]">设置</h1>
+      <h1 className="wt-title">设置</h1>
 
       {/* AI 配置（可编辑表单） */}
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-5 space-y-3 shadow-sm">
+      <div className="wt-card p-5 space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-[12px] font-semibold text-[var(--wt-text)]">AI 配置</p>
           <Badge variant={apiConfig?.ai_available ? "blue" : "default"}>{apiConfig?.ai_available ? "当前可用" : "未配置"}</Badge>
@@ -97,7 +97,7 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
                 className={`px-3 py-1.5 rounded-md border text-[12px] font-medium transition-all ${
                   presetKey === p.key
                     ? "bg-[var(--wt-accent)] text-white border-[var(--wt-accent)]"
-                    : "bg-white text-[var(--wt-text-secondary)] border-[var(--wt-border)] hover:bg-[var(--wt-bg)]"
+                    : "bg-[var(--wt-surface)] text-[var(--wt-text-secondary)] border-[var(--wt-border)] hover:bg-[var(--wt-bg)]"
                 }`}
               >
                 {p.label}
@@ -125,13 +125,13 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
         </div>
 
         {testResult && (
-          <div className={`flex items-start gap-2 rounded-lg p-2 text-[11px] ${testResult.ok ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+          <div className={`flex items-start gap-2 rounded-lg p-2 text-[11px] ${testResult.ok ? "bg-[var(--wt-success-bg)] text-[var(--wt-success-text)]" : "bg-[var(--wt-danger-bg)] text-[var(--wt-danger-text)]"}`}>
             {testResult.ok ? <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
             <span className="break-all">{testResult.msg}</span>
           </div>
         )}
         {saveResult && (
-          <div className={`flex items-start gap-2 rounded-lg p-2 text-[11px] ${saveResult.ok ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+          <div className={`flex items-start gap-2 rounded-lg p-2 text-[11px] ${saveResult.ok ? "bg-[var(--wt-success-bg)] text-[var(--wt-success-text)]" : "bg-[var(--wt-danger-bg)] text-[var(--wt-danger-text)]"}`}>
             {saveResult.ok ? <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
             <span>{saveResult.msg}</span>
           </div>
@@ -141,7 +141,7 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
           <button
             onClick={doTest}
             disabled={testing || !baseUrl || !model || !apiKey}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--wt-border)] bg-white text-[12px] font-medium text-[var(--wt-text-secondary)] hover:bg-[var(--wt-bg)] disabled:opacity-50 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--wt-border)] bg-[var(--wt-surface)] text-[12px] font-medium text-[var(--wt-text-secondary)] hover:bg-[var(--wt-bg)] disabled:opacity-50 transition-all"
           >
             {testing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
             {testing ? "测试中" : "测试连接"}
@@ -159,21 +159,16 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
       </div>
 
       {/* 界面设置：字体大小（小=14px 基准，中=16px，大=18px） */}
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-5 shadow-sm">
+      <div className="wt-card p-5">
         <p className="text-[12px] font-semibold text-[var(--wt-text)] mb-2.5">界面设置</p>
         <LabelText>界面字体大小</LabelText>
-        <div className="inline-flex mt-1 rounded-lg border border-black/10 overflow-hidden">
-          {FONT_SIZE_OPTIONS.map((opt, i) => (
+        <div className="wt-segmented mt-1">
+          {FONT_SIZE_OPTIONS.map((opt) => (
             <button
               key={opt.key}
               onClick={() => changeFontSize(opt.key)}
-              className={`px-5 py-1.5 text-[11px] font-medium transition-all ${
-                i > 0 ? "border-l border-black/10" : ""
-              } ${
-                fontSize === opt.key
-                  ? "bg-[var(--wt-accent)] text-white"
-                  : "bg-white/60 text-[var(--wt-text-secondary)] hover:bg-black/[0.06]"
-              }`}
+              data-active={fontSize === opt.key}
+              className="wt-segment"
             >
               {opt.label}
             </button>
@@ -182,7 +177,7 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
         <p className="text-[10px] text-[var(--wt-text-faint)] mt-2">调整全局界面文字大小，选择后即时生效并自动记忆。</p>
       </div>
 
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-5 shadow-sm">
+      <div className="wt-card p-5">
         <p className="text-[12px] font-semibold text-[var(--wt-text)] mb-1">数据目录</p>
         <p className="text-[11px] text-[var(--wt-text-muted)] mb-2.5">在文件资源管理器中打开本地数据文件夹（数据库与 Markdown 报告）</p>
         <button
@@ -193,7 +188,7 @@ export function SettingsView({ api, apiConfig }: { api: BlackboxApi | null; apiC
         </button>
       </div>
 
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-5 space-y-1 shadow-sm">
+      <div className="wt-card p-5 space-y-1">
         <div className="flex items-center gap-2 mb-1">
           <img src={logo} alt="WorkTrace" className="w-5 h-5 rounded" />
           <p className="text-[12px] font-semibold text-[var(--wt-text)]">职迹 WorkTrace</p>

@@ -50,27 +50,26 @@ export function DashboardView({
   const todayDuration = todayH > 0 ? `${todayH}h ${todayM}m` : `${todayM}m`;
 
   return (
-    <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-      {/* 页头 */}
+    <div className="@container flex-1 overflow-y-auto px-5 py-4 space-y-3">
       <div>
-        <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">驾驶舱</h1>
-        <p className="text-[12px] text-[var(--wt-text-muted)] mt-0.5">
+        <h1 className="wt-title">驾驶舱</h1>
+        <p className="wt-subtitle mt-0.5">
           {new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" })} · 工作全景概览
         </p>
       </div>
 
       {/* 指标卡片网格 */}
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 min-[1100px]:grid-cols-4 gap-2.5">
         {/* 今日采集 */}
         <button
           onClick={() => onNavigate("activity")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
+          className="wt-card wt-card-interactive px-3.5 py-3 text-left"
         >
           <div className="flex items-center gap-1.5 mb-1.5">
             <Clock className="w-3.5 h-3.5 text-[var(--wt-accent)]" />
             <span className="text-[11px] text-[var(--wt-text-muted)]">今日采集</span>
           </div>
-          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{todayDuration}</p>
+          <p className="wt-num text-[22px] font-semibold text-[var(--wt-text)] leading-none">{todayDuration}</p>
           <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             {summary.today_segments.toLocaleString()} 个文本片段
           </p>
@@ -79,13 +78,13 @@ export function DashboardView({
         {/* 待办 */}
         <button
           onClick={() => onNavigate("todo")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
+          className="wt-card wt-card-interactive px-3.5 py-3 text-left"
         >
           <div className="flex items-center gap-1.5 mb-1.5">
             <CheckSquare className="w-3.5 h-3.5 text-[var(--wt-success)]" />
             <span className="text-[11px] text-[var(--wt-text-muted)]">待办</span>
           </div>
-          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{summary.todo_pending}</p>
+          <p className="wt-num text-[22px] font-semibold text-[var(--wt-text)] leading-none">{summary.todo_pending}</p>
           <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             待处理 · {summary.todo_done} 已完成
           </p>
@@ -94,13 +93,13 @@ export function DashboardView({
         {/* 逾期 */}
         <button
           onClick={() => onNavigate("todo")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
+          className="wt-card wt-card-interactive px-3.5 py-3 text-left"
         >
           <div className="flex items-center gap-1.5 mb-1.5">
             <AlertCircle className="w-3.5 h-3.5 text-[var(--wt-danger)]" />
             <span className="text-[11px] text-[var(--wt-text-muted)]">逾期</span>
           </div>
-          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{summary.todo_overdue}</p>
+          <p className="wt-num text-[22px] font-semibold text-[var(--wt-text)] leading-none">{summary.todo_overdue}</p>
           <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             需关注 · 共 {summary.todo_total} 项
           </p>
@@ -109,13 +108,13 @@ export function DashboardView({
         {/* 速记 */}
         <button
           onClick={() => onNavigate("quicknote")}
-          className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm hover:shadow-md transition-all text-left"
+          className="wt-card wt-card-interactive px-3.5 py-3 text-left"
         >
           <div className="flex items-center gap-1.5 mb-1.5">
             <StickyNote className="w-3.5 h-3.5 text-[var(--wt-warning)]" />
             <span className="text-[11px] text-[var(--wt-text-muted)]">速记</span>
           </div>
-          <p className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--wt-text)] leading-none">{summary.note_count}</p>
+          <p className="wt-num text-[22px] font-semibold text-[var(--wt-text)] leading-none">{summary.note_count}</p>
           <p className="text-[11px] text-[var(--wt-text-muted)] mt-1.5">
             {summary.note_pinned} 条置顶
           </p>
@@ -123,23 +122,23 @@ export function DashboardView({
       </div>
 
       {/* 中间区域：左列快捷入口 + 右列最近报告 */}
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 min-[1100px]:grid-cols-3 gap-2.5">
         {/* 快捷入口 */}
-        <div className="col-span-2 rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm">
-          <p className="text-[13px] font-semibold text-[var(--wt-text)] mb-2">快捷入口</p>
-          <div className="grid grid-cols-4 gap-2">
+        <div className="col-span-2 wt-card px-3.5 py-3">
+          <p className="wt-section-title mb-2">快捷入口</p>
+          <div className="grid grid-cols-3 min-[1100px]:grid-cols-4 gap-2">
             {[
               { key: "report" as ViewKey, label: "生成报告", icon: FileText, color: "var(--wt-accent)" },
               { key: "stats" as ViewKey, label: "效率统计", icon: TrendingUp, color: "var(--wt-success)" },
               { key: "todo" as ViewKey, label: "待办看板", icon: CheckSquare, color: "var(--wt-warning)" },
               { key: "quicknote" as ViewKey, label: "速记", icon: StickyNote, color: "var(--wt-danger)" },
-              { key: "activity" as ViewKey, label: "活动浏览", icon: Clock, color: "#af52de" },
-              { key: "settings" as ViewKey, label: "设置", icon: Settings, color: "#8e8e93" },
+              { key: "activity" as ViewKey, label: "活动浏览", icon: Clock, color: "var(--wt-purple)" },
+              { key: "settings" as ViewKey, label: "设置", icon: Settings, color: "var(--wt-gray)" },
             ].map(({ key, label, icon: Icon, color }) => (
               <button
                 key={key}
                 onClick={() => onNavigate(key)}
-                className="flex flex-col items-center gap-1 rounded-lg border border-[var(--wt-border)] px-2 py-2.5 hover:bg-[var(--wt-bg)] transition-all"
+                className="flex flex-col items-center gap-1 rounded-lg bg-[var(--wt-fill)] px-2 py-2.5 hover:bg-[var(--wt-fill-strong)] transition-all"
               >
                 <Icon className="w-4 h-4" style={{ color }} />
                 <span className="text-[12px] text-[var(--wt-text-secondary)] font-medium">{label}</span>
@@ -149,8 +148,8 @@ export function DashboardView({
         </div>
 
         {/* 最近报告 */}
-        <div className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm">
-          <p className="text-[13px] font-semibold text-[var(--wt-text)] mb-2">最近报告</p>
+        <div className="wt-card px-3.5 py-3">
+          <p className="wt-section-title mb-2">最近报告</p>
           {summary.recent_reports.length === 0 ? (
             <p className="text-[11px] text-[var(--wt-text-muted)] py-4 text-center">暂无报告</p>
           ) : (
@@ -174,9 +173,9 @@ export function DashboardView({
       </div>
 
       {/* 今日进度条 */}
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white px-3.5 py-3 shadow-sm">
+      <div className="wt-card px-3.5 py-3">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[13px] font-semibold text-[var(--wt-text)]">今日工作进度</p>
+          <p className="wt-section-title">今日工作进度</p>
           <span className="text-[12px] text-[var(--wt-text-muted)] tabular-nums">
             {summary.todo_done} / {summary.todo_total} 完成
           </span>
@@ -186,7 +185,7 @@ export function DashboardView({
             className="h-full rounded-full transition-all duration-500"
             style={{
               width: `${summary.todo_total > 0 ? (summary.todo_done / summary.todo_total) * 100 : 0}%`,
-              background: "linear-gradient(90deg, var(--wt-success), #34c759)",
+              background: "linear-gradient(90deg, var(--wt-success), var(--wt-success))",
             }}
           />
         </div>

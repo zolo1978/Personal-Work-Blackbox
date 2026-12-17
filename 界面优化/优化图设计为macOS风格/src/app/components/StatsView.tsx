@@ -30,28 +30,26 @@ export function StatsView({ api, date }: { api: BlackboxApi | null; date: string
   return (
     <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
       <div className="flex items-center gap-3 flex-wrap">
-        <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">应用统计</h1>
-        <div className="flex gap-1 bg-black/[0.06] rounded-full p-0.5">
+        <h1 className="wt-title">应用统计</h1>
+        <div className="wt-segmented">
           {(["today", "week", "month"] as const).map((rt) => (
             <button
               key={rt}
               onClick={() => setRangeType(rt)}
-              className={`px-3 py-0.5 rounded-full text-[11px] font-medium transition-all ${
-                rangeType === rt ? "bg-[var(--wt-accent)] text-white shadow-sm" : "text-[var(--wt-text-secondary)] hover:bg-black/[0.06]"
-              }`}
+              data-active={rangeType === rt}
+              className="wt-segment"
             >
               {rt === "today" ? "今日" : rt === "week" ? "本周" : "本月"}
             </button>
           ))}
         </div>
-        <div className="flex gap-1 bg-black/[0.06] rounded-full p-0.5">
+        <div className="wt-segmented">
           {(["category", "app"] as const).map((m) => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`px-3 py-0.5 rounded-full text-[11px] font-medium transition-all ${
-                mode === m ? "bg-[var(--wt-accent)] text-white shadow-sm" : "text-[var(--wt-text-secondary)] hover:bg-black/[0.06]"
-              }`}
+              data-active={mode === m}
+              className="wt-segment"
             >
               {m === "category" ? "按分类" : "按应用"}
             </button>
@@ -64,7 +62,7 @@ export function StatsView({ api, date }: { api: BlackboxApi | null; date: string
         </p>
       )}
 
-      <div className="rounded-xl border border-black/10 bg-white/70 px-3.5 py-3 space-y-2" style={{ backdropFilter: "blur(8px)" }}>
+      <div className="wt-card px-3.5 py-3 space-y-2">
         {loading ? (
           <p className="text-[12px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
         ) : data && data.items.length ? (
@@ -81,10 +79,10 @@ export function StatsView({ api, date }: { api: BlackboxApi | null; date: string
                   {fmtDuration(it.active_seconds)} · {it.session_count} 次
                 </span>
               </div>
-              <div className="h-1.5 bg-black/[0.06] rounded-full mt-1 overflow-hidden">
+              <div className="h-1.5 bg-[var(--wt-fill)] rounded-full mt-1 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all"
-                  style={{ width: `${(it.active_seconds / maxActive) * 100}%`, background: "linear-gradient(90deg,#0071e3,#34A0FF)" }}
+                  style={{ width: `${(it.active_seconds / maxActive) * 100}%`, background: "linear-gradient(90deg,var(--wt-accent),var(--wt-accent-light))" }}
                 />
               </div>
             </div>
