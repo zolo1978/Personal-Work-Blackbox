@@ -40,29 +40,15 @@ export function ScreenshotsView({ api, date }: { api: BlackboxApi | null; date: 
   return (
     <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
       <div className="flex items-center gap-3 flex-wrap">
-        <h1 className="text-[20px] font-semibold text-[var(--wt-text)] tracking-tight">截图回看</h1>
-        <div className="flex gap-1 bg-black/[0.06] rounded-full p-0.5">
-          <button
-            onClick={() => setAllDates(false)}
-            className={`px-3 py-0.5 rounded-full text-[11px] font-medium transition-all ${
-              !allDates ? "bg-[var(--wt-accent)] text-white shadow-sm" : "text-[var(--wt-text-secondary)] hover:bg-black/[0.06]"
-            }`}
-          >
-            今日
-          </button>
-          <button
-            onClick={() => setAllDates(true)}
-            className={`px-3 py-0.5 rounded-full text-[11px] font-medium transition-all ${
-              allDates ? "bg-[var(--wt-accent)] text-white shadow-sm" : "text-[var(--wt-text-secondary)] hover:bg-black/[0.06]"
-            }`}
-          >
-            全部
-          </button>
+        <h1 className="wt-title">截图回看</h1>
+        <div className="wt-segmented">
+          <button onClick={() => setAllDates(false)} data-active={!allDates} className="wt-segment">今日</button>
+          <button onClick={() => setAllDates(true)} data-active={allDates} className="wt-segment">全部</button>
         </div>
         <button
           onClick={load}
           title="刷新"
-          className="ml-auto p-1.5 rounded-lg text-[var(--wt-text-secondary)] hover:bg-black/[0.06] transition-all"
+          className="ml-auto p-1.5 rounded-lg text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill)] transition-all"
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -81,12 +67,12 @@ export function ScreenshotsView({ api, date }: { api: BlackboxApi | null; date: 
       </p>
 
       {selected && (
-        <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3 space-y-2">
+        <div className="wt-card p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-semibold text-[var(--wt-text)]">
               {selected.date} {selected.time?.replace(/(\d{2})(\d{2})(\d{2})/, "$1:$2:$3")}
               {selected.isCad && (
-                <span className="ml-2 px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 text-[10px]">CAD</span>
+                <span className="ml-2 px-1.5 py-0.5 rounded bg-[var(--wt-warning-bg)] text-[var(--wt-warning-text)] text-[10px]">CAD</span>
               )}
             </span>
             <button
@@ -127,7 +113,7 @@ export function ScreenshotsView({ api, date }: { api: BlackboxApi | null; date: 
         </div>
       )}
 
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3">
+      <div className="wt-card p-3">
         {loading ? (
           <p className="text-[12px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
         ) : items.length ? (
@@ -139,13 +125,13 @@ export function ScreenshotsView({ api, date }: { api: BlackboxApi | null; date: 
                 className={`text-left rounded-lg border p-1.5 transition-all hover:shadow-sm ${
                   selected?.path === item.path
                     ? "border-[var(--wt-accent)] bg-[var(--wt-accent)]/[0.04]"
-                    : "border-[var(--wt-border)] hover:bg-black/[0.03]"
+                    : "border-[var(--wt-border)] hover:bg-[var(--wt-hover)]"
                 }`}
               >
                 {item.thumb ? (
                   <img src={item.thumb} alt={item.name} className="w-full h-24 object-cover rounded" />
                 ) : (
-                  <div className="w-full h-24 rounded bg-black/[0.04] flex items-center justify-center">
+                  <div className="w-full h-24 rounded bg-[var(--wt-fill)] flex items-center justify-center">
                     <Images className="w-5 h-5 text-[var(--wt-text-muted)]" />
                   </div>
                 )}

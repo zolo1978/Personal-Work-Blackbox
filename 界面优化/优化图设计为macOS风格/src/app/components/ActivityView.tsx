@@ -186,7 +186,7 @@ export function ActivityView({
   return (
     <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
       <div className="flex items-center gap-2 flex-wrap">
-        <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">
+        <h1 className="wt-title">
           {mode === "search" ? `搜索“${q}”` : `活动明细 · ${date}`}
         </h1>
         {mode === "search" && (
@@ -197,7 +197,7 @@ export function ActivityView({
         <button
           onClick={() => setShowPinyinConverted(!showPinyinConverted)}
           className={`text-[11px] px-2 py-0.5 rounded-full transition-all ${
-            showPinyinConverted ? "bg-[var(--wt-accent)] text-white" : "text-[var(--wt-text-muted)] hover:bg-black/[0.06]"
+            showPinyinConverted ? "bg-[var(--wt-accent)] text-white" : "text-[var(--wt-text-muted)] hover:bg-[var(--wt-fill)]"
           }`}
           title="切换拼音/汉字显示"
         >
@@ -211,7 +211,7 @@ export function ActivityView({
             className={`text-[11px] px-2 py-0.5 rounded-full transition-all disabled:opacity-40 ${
               aiState === "done"
                 ? "bg-[var(--wt-accent)]/15 text-[var(--wt-accent)]"
-                : "text-[var(--wt-text-muted)] hover:bg-black/[0.06]"
+                : "text-[var(--wt-text-muted)] hover:bg-[var(--wt-fill)]"
             }`}
             title="用大模型重新识别拼音（需配置 API Key，效果更准）"
           >
@@ -232,7 +232,7 @@ export function ActivityView({
         ) : mode === "search" ? (
           results.length ? (
             results.map((r) => (
-              <div key={r.id} className="rounded-xl border border-black/10 bg-white/70 p-3">
+              <div key={r.id} className="wt-card p-3">
                 <div className="flex justify-between text-[10px] text-[var(--wt-text-muted)]">
                   <button onClick={() => onPickDate(r.date)} className="text-[var(--wt-accent)] hover:underline">
                     {r.date}
@@ -266,8 +266,8 @@ export function ActivityView({
           )
         ) : sessions.length ? (
           sessions.map((s) => (
-            <div key={s.id} className="rounded-xl border border-black/10 bg-white/70 overflow-hidden">
-              <button onClick={() => openDetail(s.id)} className="w-full grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left hover:bg-black/[0.02]">
+            <div key={s.id} className="wt-card overflow-hidden">
+              <button onClick={() => openDetail(s.id)} className="w-full grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left hover:bg-[var(--wt-hover)]">
                 <span className="text-[12px] tabular-nums text-[var(--wt-text-muted)]">{s.start_time.slice(11, 16)}</span>
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-[var(--wt-text)] truncate flex items-center gap-1.5">
@@ -286,7 +286,7 @@ export function ActivityView({
                 <span className="text-[12px] font-medium tabular-nums text-[var(--wt-text)]">{fmtDuration(s.active_seconds)}</span>
               </button>
               {expanded === s.id && (
-                <div className="px-3 pb-3 pt-2 border-t border-black/[0.06] space-y-1 max-h-52 overflow-y-auto">
+                <div className="px-3 pb-3 pt-2 border-t border-[var(--wt-separator)] space-y-1 max-h-52 overflow-y-auto">
                   {detail === null ? (
                     <p className="text-[11px] text-[var(--wt-text-muted)]">加载中...</p>
                   ) : detail.segments.length ? (

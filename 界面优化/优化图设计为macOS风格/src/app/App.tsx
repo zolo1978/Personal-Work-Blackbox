@@ -34,8 +34,6 @@ import {
   type SessionDetail,
   type SearchResult,
 } from "@/lib/pywebview";
-import logo from "@/assets/logo.png";
-
 // 导入拆分后的组件和工具
 import {
   type ViewKey,
@@ -398,12 +396,12 @@ export default function App() {
   })();
 
   return (
-    <div className="size-full flex flex-col bg-[var(--wt-bg)]">
+    <div className="size-full flex flex-col" style={{ background: "var(--wt-desktop)" }}>
       {/* 日历标记样式：有采集=蓝点，有日报=底色（选中日 day_selected 优先高亮） */}
       <style>{`
         .rdp-has-data{position:relative}
         .rdp-has-data::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:9999px;background:var(--wt-accent);pointer-events:none}
-        .rdp-has-report:not(.day_selected){background:rgba(37,99,235,0.12);font-weight:600}
+        .rdp-has-report:not(.day_selected){background:var(--wt-accent-bg);font-weight:600}
       `}</style>
 
       {/* 三栏布局直接铺满窗口（Windows 原生标题栏） */}
@@ -427,8 +425,8 @@ export default function App() {
           {view === "report" && (
             <>
               {/* Toolbar */}
-              <div className="flex items-center gap-3 px-4 h-11 shrink-0 border-b border-[var(--wt-border)] bg-white">
-                <div className="flex gap-0.5 bg-[var(--wt-bg)] rounded-md p-1">
+              <div className="wt-toolbar">
+                <div className="wt-segmented">
                   {REPORT_TABS.map((t) => (
                     <button
                       key={t.key}
@@ -436,9 +434,8 @@ export default function App() {
                         setReportTab(t.key);
                         if (t.key !== "insight") setReportType(t.key);
                       }}
-                      className={`px-3 py-0.5 rounded text-[12px] font-medium transition-all ${
-                        reportTab === t.key ? "bg-[var(--wt-accent)] text-white shadow-sm" : "text-[var(--wt-text-secondary)] hover:bg-black/[0.06]"
-                      }`}
+                      data-active={reportTab === t.key}
+                      className="wt-segment"
                     >
                       {t.label}
                     </button>
@@ -451,7 +448,7 @@ export default function App() {
                   <button
                     onClick={() => navDate(1)}
                     disabled={navDisabled(1)}
-                    className="w-6 h-6 flex items-center justify-center rounded hover:bg-black/[0.06] disabled:opacity-30 text-[var(--wt-text-tertiary)]"
+                    className="w-6 h-6 flex items-center justify-center rounded hover:bg-[var(--wt-fill)] disabled:opacity-30 text-[var(--wt-text-tertiary)]"
                     title="上一个"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
@@ -465,7 +462,7 @@ export default function App() {
                   <button
                     onClick={() => navDate(-1)}
                     disabled={navDisabled(-1)}
-                    className="w-6 h-6 flex items-center justify-center rounded hover:bg-black/[0.06] disabled:opacity-30 text-[var(--wt-text-tertiary)]"
+                    className="w-6 h-6 flex items-center justify-center rounded hover:bg-[var(--wt-fill)] disabled:opacity-30 text-[var(--wt-text-tertiary)]"
                     title="下一个"
                   >
                     <ChevronLeft className="w-3.5 h-3.5 rotate-180" />
@@ -477,7 +474,7 @@ export default function App() {
                 <button
                   onClick={exportHtml}
                   disabled={!report}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--wt-border)] bg-white text-[12px] font-medium text-[var(--wt-text)] hover:bg-[var(--wt-bg)] disabled:opacity-40 transition-all"
+                  className="wt-btn"
                   title="导出为 HTML 单文件（可离线 / 微信发送）"
                 >
                   <FileDown className="w-3.5 h-3.5" />
@@ -486,7 +483,7 @@ export default function App() {
                 <button
                   onClick={exportPdf}
                   disabled={!report}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--wt-border)] bg-white text-[12px] font-medium text-[var(--wt-text)] hover:bg-[var(--wt-bg)] disabled:opacity-40 transition-all"
+                  className="wt-btn"
                   title="打印 / 另存为 PDF"
                 >
                   <Printer className="w-3.5 h-3.5" />
@@ -496,7 +493,7 @@ export default function App() {
                 <button
                   onClick={generate}
                   disabled={genState.status === "running"}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-[12px] font-medium bg-[var(--wt-accent)] text-white hover:bg-[var(--wt-accent)]/90 disabled:opacity-60 transition-all"
+                  className="wt-btn wt-btn-primary"
                 >
                   {genState.status === "running" ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -523,7 +520,7 @@ export default function App() {
               ) : (
               <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h1 className="text-[17px] font-semibold text-[var(--wt-text)] tracking-tight leading-tight">
+                  <h1 className="wt-title">
                     {tabTitle}
                     <span className="font-medium text-[var(--wt-text-tertiary)]"> · {dateLabel}</span>
                   </h1>
@@ -535,29 +532,29 @@ export default function App() {
                 </div>
 
                 {genState.status === "failed" && (
-                  <div className="flex items-start gap-2 rounded-xl border border-orange-200 bg-orange-50/70 p-3">
-                    <AlertTriangle className="w-3.5 h-3.5 text-orange-500 mt-0.5 shrink-0" />
-                    <p className="text-[11.5px] text-orange-700">{genState.msg}</p>
+                  <div className="flex items-start gap-2 rounded-xl border border-[var(--wt-warning)]/30 bg-[var(--wt-warning-bg)] p-3">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--wt-warning)] mt-0.5 shrink-0" />
+                    <p className="text-[11.5px] text-[var(--wt-warning-text)]">{genState.msg}</p>
                   </div>
                 )}
                 {genState.status === "done" && (
-                  <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50/70 p-3">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />
-                    <p className="text-[11.5px] text-green-700">报告已生成并保存</p>
+                  <div className="flex items-center gap-2 rounded-xl border border-[var(--wt-success)]/30 bg-[var(--wt-success-bg)] p-3">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--wt-success-text)] shrink-0" />
+                    <p className="text-[11.5px] text-[var(--wt-success-text)]">报告已生成并保存</p>
                   </div>
                 )}
                 {exportNotice && (
-                  <div className={`flex items-start gap-2 rounded-xl border p-3 ${exportNotice.kind === "ok" ? "border-green-200 bg-green-50/70" : "border-orange-200 bg-orange-50/70"}`}>
+                  <div className={`flex items-start gap-2 rounded-xl border p-3 ${exportNotice.kind === "ok" ? "border-[var(--wt-success)]/30 bg-[var(--wt-success-bg)]" : "border-[var(--wt-warning)]/30 bg-[var(--wt-warning-bg)]"}`}>
                     {exportNotice.kind === "ok" ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--wt-success-text)] shrink-0 mt-0.5" />
                     ) : (
-                      <AlertTriangle className="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-[var(--wt-warning)] shrink-0 mt-0.5" />
                     )}
-                    <p className={`text-[11.5px] ${exportNotice.kind === "ok" ? "text-green-700" : "text-orange-700"}`}>{exportNotice.msg}</p>
+                    <p className={`text-[11.5px] ${exportNotice.kind === "ok" ? "text-[var(--wt-success-text)]" : "text-[var(--wt-warning-text)]"}`}>{exportNotice.msg}</p>
                   </div>
                 )}
 
-                <div className="wt-print-area rounded-xl border border-[var(--wt-border)] bg-white px-5 py-4 shadow-sm">
+                <div className="wt-print-area wt-card px-5 py-4">
                   {reportLoading ? (
                     <p className="text-[13px] text-[var(--wt-text-muted)] py-8 text-center">加载中...</p>
                   ) : report?.markdown ? (
@@ -566,13 +563,13 @@ export default function App() {
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{report.markdown}</ReactMarkdown>
                     </div>
                     {chartState === "loading" && (
-                      <div className="mt-4 pt-4 border-t border-black/10 flex items-center gap-2 text-[11.5px] text-[var(--wt-text-muted)]">
+                      <div className="mt-4 pt-4 border-t border-[var(--wt-separator)] flex items-center gap-2 text-[11.5px] text-[var(--wt-text-muted)]">
                         <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                         正在分析时间分布...
                       </div>
                     )}
                     {chartState === "done" && chartSvg && (
-                      <div className="mt-4 pt-4 border-t border-black/10">
+                      <div className="mt-4 pt-4 border-t border-[var(--wt-separator)]">
                         <p className="text-[12px] font-semibold text-[var(--wt-text)] mb-2 flex items-center gap-1.5">
                           <BarChart3 className="w-3.5 h-3.5 text-[var(--wt-accent)]" />
                           时间分布
@@ -621,9 +618,9 @@ export default function App() {
         </main>
 
         {/* ===== Right panel ===== */}
-        <aside className="w-[292px] shrink-0 flex flex-col h-full overflow-y-auto border-l border-[var(--wt-border)] bg-[var(--wt-bg-sidebar)] px-3 py-3 space-y-3">
+        <aside className="wt-inspector w-[292px] shrink-0 flex flex-col h-full overflow-y-auto px-2.5 py-2.5 gap-2">
           {/* 录制状态 */}
-          <div className="rounded-xl border border-[var(--wt-border)] bg-white p-3 shadow-sm">
+          <div className="wt-card p-3 shrink-0">
             <div className="flex items-center justify-between mb-2">
               <p className="text-[11px] font-semibold text-[var(--wt-text)]">录制状态</p>
               <Badge variant={recBadge.variant}>{recBadge.text}</Badge>
@@ -643,7 +640,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-2.5 pt-2.5 border-t border-black/[0.06] space-y-1.5">
+            <div className="mt-2.5 pt-2.5 border-t border-[var(--wt-separator)] space-y-1.5">
               {!status?.is_running ? (
                 <button
                   onClick={rec.start}
@@ -686,7 +683,7 @@ export default function App() {
               <button
                 onClick={rec.privacy}
                 className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
-                  status?.is_privacy ? "bg-[var(--wt-warning)] text-white" : "bg-black/[0.06] text-[var(--wt-text-secondary)] hover:bg-black/[0.1]"
+                  status?.is_privacy ? "bg-[var(--wt-warning)] text-white" : "bg-[var(--wt-fill)] text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill-strong)]"
                 }`}
               >
                 <Lock className="w-3 h-3" />
@@ -696,7 +693,7 @@ export default function App() {
           </div>
 
           {/* 提示卡 */}
-          <div className="rounded-xl border border-[var(--wt-border)] bg-white px-3 py-2.5 shadow-sm">
+          <div className="wt-card px-3 py-2 shrink-0">
             <div className="flex items-center gap-1.5 mb-1">
               <Activity className="w-3.5 h-3.5 text-[var(--wt-text-muted)]" />
               <p className="text-[12px] font-semibold text-[var(--wt-text)]">使用提示</p>
@@ -707,7 +704,7 @@ export default function App() {
           </div>
 
           {/* 日历（常驻）：点选日期，标记有采集/有日报；纵向拉伸填满右栏 */}
-          <div className="rounded-xl border border-[var(--wt-border)] bg-white overflow-hidden flex-1 flex flex-col shadow-sm">
+          <div className="wt-card overflow-hidden flex flex-col shrink-0">
             <Calendar
               mode="single"
               weekStartsOn={1}
@@ -717,23 +714,23 @@ export default function App() {
               }}
               modifiers={{ hasData: dates.map(parseDate), hasReport: reportedDates.map(parseDate) }}
               modifiersClassNames={{ hasData: "rdp-has-data", hasReport: "rdp-has-report" }}
-              className="flex-1 flex flex-col"
+              className="p-2.5"
               classNames={{
-                month: "flex flex-col gap-4 flex-1",
-                table: "w-full border-collapse flex-1 flex flex-col",
-                tbody: "flex-1 flex flex-col",
-                row: "flex w-full mt-2 flex-1",
-                head_cell: "text-[var(--wt-text-muted)] rounded-md flex-1 text-center font-normal text-[0.8rem]",
-                day: "inline-flex items-center justify-center w-full h-full min-h-9 p-0 font-normal aria-selected:opacity-100 rounded-md bg-transparent hover:bg-black/[0.05] text-[var(--wt-text)]",
+                month: "flex flex-col gap-2",
+                table: "w-full border-collapse flex flex-col",
+                tbody: "flex flex-col",
+                row: "flex w-full mt-1",
+                head_cell: "text-[var(--wt-text-muted)] rounded-md flex-1 text-center font-normal text-[11px]",
+                day: "inline-flex items-center justify-center w-full h-7 min-w-7 p-0 font-normal aria-selected:opacity-100 rounded-md bg-transparent hover:bg-[var(--wt-fill)] text-[var(--wt-text)]",
               }}
             />
-            <div className="flex items-center justify-center gap-4 pb-2 text-[10px] text-[var(--wt-text-tertiary)]">
+            <div className="flex items-center justify-center gap-4 pb-2 text-[10px] text-[var(--wt-text-tertiary)] shrink-0">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-[var(--wt-accent)]" />
                 有采集
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full" style={{ background: "rgba(37,99,235,0.12)" }} />
+                <span className="w-3 h-3 rounded-full" style={{ background: "var(--wt-accent-bg)" }} />
                 有日报
               </span>
             </div>

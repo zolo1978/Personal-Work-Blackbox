@@ -1,111 +1,163 @@
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
+/* ==================== macOS 风格设计 token ====================
+ * 浅色 / 深色跟随系统（prefers-color-scheme）。组件只用 --wt-* 变量，
+ * 不写死白底黑字，否则深色模式下会出现白块。
+ */
 :root {
+  color-scheme: light dark;
   --font-size: 14px;
-  --background: #f3f4f6;
-  --foreground: #111827;
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #2563eb;
+
+  --wt-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue",
+    "PingFang SC", "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --wt-font-rounded: ui-rounded, "SF Pro Rounded", var(--wt-font);
+  --wt-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* 文本（label / secondaryLabel / tertiaryLabel） */
+  --wt-text: #1d1d1f;
+  --wt-text-secondary: #48484a;
+  --wt-text-tertiary: #6e6e73;
+  --wt-text-muted: #8e8e93;
+  --wt-text-faint: #c7c7cc;
+
+  /* 系统色 */
+  --wt-accent: #007aff;
+  --wt-accent-light: #409cff;
+  --wt-accent-bg: rgba(0, 122, 255, 0.1);
+  --wt-success: #34c759;
+  --wt-success-text: #248a3d;
+  --wt-success-bg: rgba(52, 199, 89, 0.12);
+  --wt-warning: #ff9500;
+  --wt-warning-text: #b25000;
+  --wt-warning-bg: rgba(255, 149, 0, 0.12);
+  --wt-danger: #ff3b30;
+  --wt-danger-text: #d70015;
+  --wt-danger-bg: rgba(255, 59, 48, 0.1);
+  --wt-purple: #af52de;
+  --wt-purple-bg: rgba(175, 82, 222, 0.12);
+  --wt-indigo: #5856d6;
+  --wt-gray: #8e8e93;
+
+  /* 背景：窗口 / 右栏检查器 / 卡片 */
+  --wt-desktop: linear-gradient(160deg, #dde6f3 0%, #ece8f3 55%, #f2ece6 100%);
+  --wt-bg: #f5f5f7;
+  --wt-bg-sidebar: #efeff2;
+  --wt-bg-surface: #ffffff;
+  --wt-surface: #ffffff;
+  --wt-surface-translucent: rgba(255, 255, 255, 0.72);
+  --wt-sidebar: rgba(233, 233, 238, 0.74);
+  --wt-sidebar-selected: rgba(0, 0, 0, 0.075);
+  --wt-toolbar: rgba(246, 246, 248, 0.82);
+
+  /* 填充（systemFill 系列） */
+  --wt-fill: rgba(120, 120, 128, 0.12);
+  --wt-fill-strong: rgba(120, 120, 128, 0.2);
+  --wt-hover: rgba(0, 0, 0, 0.04);
+
+  /* 分隔与描边 */
+  --wt-border: rgba(0, 0, 0, 0.08);
+  --wt-border-light: rgba(0, 0, 0, 0.06);
+  --wt-border-faint: rgba(0, 0, 0, 0.05);
+  --wt-border-input: rgba(60, 60, 67, 0.2);
+  --wt-separator: rgba(60, 60, 67, 0.12);
+
+  --wt-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05), 0 3px 10px rgba(0, 0, 0, 0.03);
+  --wt-shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --wt-shadow-popover: 0 12px 40px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --wt-radius-card: 12px;
+  --wt-radius-control: 7px;
+
+  /* shadcn token 映射到同一套系统色（日历、Button 组件在用） */
+  --background: var(--wt-bg);
+  --foreground: var(--wt-text);
+  --card: var(--wt-surface);
+  --card-foreground: var(--wt-text);
+  --popover: var(--wt-surface);
+  --popover-foreground: var(--wt-text);
+  --primary: var(--wt-accent);
   --primary-foreground: #ffffff;
-  --secondary: rgba(0, 0, 0, 0.06);
-  --secondary-foreground: #111827;
-  --muted: #f9fafb;
-  --muted-foreground: #4b5563;
-  --accent: rgba(37, 99, 235, 0.1);
-  --accent-foreground: #2563eb;
-  --destructive: #ef4444;
+  --secondary: var(--wt-fill);
+  --secondary-foreground: var(--wt-text);
+  --muted: var(--wt-fill);
+  --muted-foreground: var(--wt-text-tertiary);
+  --accent: var(--wt-accent-bg);
+  --accent-foreground: var(--wt-accent);
+  --destructive: var(--wt-danger);
   --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
+  --border: var(--wt-border);
   --input: transparent;
-  --input-background: #f9fafb;
-  --switch-background: #d1d5db;
+  --input-background: var(--wt-fill);
+  --switch-background: var(--wt-fill-strong);
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: rgba(37, 99, 235, 0.4);
-  --chart-1: #2563eb;
-  --chart-2: #22c55e;
-  --chart-3: #f59e0b;
-  --chart-4: #ef4444;
-  --chart-5: #af52de;
+  --ring: rgba(0, 122, 255, 0.4);
+  --chart-1: var(--wt-accent);
+  --chart-2: var(--wt-success);
+  --chart-3: var(--wt-warning);
+  --chart-4: var(--wt-danger);
+  --chart-5: var(--wt-purple);
   --radius: 0.5rem;
-  --sidebar: rgba(240, 240, 245, 0.85);
-  --sidebar-foreground: #111827;
-  --sidebar-primary: #2563eb;
+  --sidebar: var(--wt-sidebar);
+  --sidebar-foreground: var(--wt-text);
+  --sidebar-primary: var(--wt-accent);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(37, 99, 235, 0.08);
-  --sidebar-accent-foreground: #2563eb;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: rgba(37, 99, 235, 0.4);
-
-  /* ==================== WorkTrace 自定义主题变量（2026-08 UI 换肤：对齐职迹UI优化效果图） ==================== */
-  /* 文本颜色 */
-  --wt-text: #111827;
-  --wt-text-secondary: #4b5563;
-  --wt-text-tertiary: #6b7280;
-  --wt-text-muted: #9ca3af;
-  --wt-text-faint: #d1d5db;
-
-  /* 强调色 */
-  --wt-accent: #2563eb;
-  --wt-accent-light: #60a5fa;
-  --wt-accent-bg: rgba(37, 99, 235, 0.1);
-
-  /* 语义色 */
-  --wt-success: #22c55e;
-  --wt-danger: #ef4444;
-  --wt-warning: #f59e0b;
-
-  /* 背景色（左导航保留原浅色毛玻璃，用户确认不改暗色） */
-  --wt-bg: #f3f4f6;
-  --wt-bg-sidebar: #f9fafb;
-  --wt-bg-surface: #ffffff;
-  --wt-bg-sidebar-surface: rgba(236, 236, 240, 0.9);
-
-  /* 边框 */
-  --wt-border: #e5e7eb;
-  --wt-border-light: #e5e7eb;
-  --wt-border-faint: rgba(0, 0, 0, 0.06);
-  --wt-border-input: #d1d5db;
+  --sidebar-accent: var(--wt-sidebar-selected);
+  --sidebar-accent-foreground: var(--wt-text);
+  --sidebar-border: var(--wt-separator);
+  --sidebar-ring: rgba(0, 122, 255, 0.4);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wt-text: #f5f5f7;
+    --wt-text-secondary: #d1d1d6;
+    --wt-text-tertiary: #aeaeb2;
+    --wt-text-muted: #8e8e93;
+    --wt-text-faint: #48484a;
+
+    --wt-accent: #0a84ff;
+    --wt-accent-light: #409cff;
+    --wt-accent-bg: rgba(10, 132, 255, 0.2);
+    --wt-success: #30d158;
+    --wt-success-text: #30d158;
+    --wt-success-bg: rgba(48, 209, 88, 0.16);
+    --wt-warning: #ff9f0a;
+    --wt-warning-text: #ffb340;
+    --wt-warning-bg: rgba(255, 159, 10, 0.16);
+    --wt-danger: #ff453a;
+    --wt-danger-text: #ff6961;
+    --wt-danger-bg: rgba(255, 69, 58, 0.16);
+    --wt-purple: #bf5af2;
+    --wt-purple-bg: rgba(191, 90, 242, 0.18);
+    --wt-indigo: #5e5ce6;
+    --wt-gray: #98989d;
+
+    --wt-desktop: linear-gradient(160deg, #1d2433 0%, #241f2c 55%, #2a2420 100%);
+    --wt-bg: #1c1c1e;
+    --wt-bg-sidebar: #202022;
+    --wt-bg-surface: #2c2c2e;
+    --wt-surface: #2c2c2e;
+    --wt-surface-translucent: rgba(44, 44, 46, 0.72);
+    --wt-sidebar: rgba(38, 38, 41, 0.72);
+    --wt-sidebar-selected: rgba(255, 255, 255, 0.1);
+    --wt-toolbar: rgba(36, 36, 38, 0.82);
+
+    --wt-fill: rgba(120, 120, 128, 0.24);
+    --wt-fill-strong: rgba(120, 120, 128, 0.36);
+    --wt-hover: rgba(255, 255, 255, 0.06);
+
+    --wt-border: rgba(255, 255, 255, 0.09);
+    --wt-border-light: rgba(255, 255, 255, 0.07);
+    --wt-border-faint: rgba(255, 255, 255, 0.05);
+    --wt-border-input: rgba(255, 255, 255, 0.16);
+    --wt-separator: rgba(255, 255, 255, 0.1);
+
+    --wt-shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.35);
+    --wt-shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+    --wt-shadow-popover: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+
+    --ring: rgba(10, 132, 255, 0.5);
+  }
 }
 
 @theme inline {
@@ -154,42 +206,46 @@
     @apply border-border outline-ring/50;
   }
 
-  body {
-    @apply bg-background text-foreground;
-    font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
   html {
     font-size: var(--font-size);
   }
 
+  body {
+    @apply text-foreground;
+    background: var(--wt-desktop);
+    font-family: var(--wt-font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--wt-accent-bg);
+  }
+
   h1 {
     font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
 
   h2 {
     font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-weight: 600;
+    line-height: 1.35;
   }
 
   h3 {
     font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   h4 {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   label {
@@ -202,12 +258,265 @@
     font-size: var(--text-base);
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
+    cursor: default;
   }
 
-  input {
+  input,
+  textarea,
+  select {
     font-size: var(--text-base);
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+    color: var(--wt-text);
+  }
+
+  /* macOS 叠加式细滚动条 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--wt-fill-strong) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--wt-fill-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--wt-text-muted);
+  }
+}
+
+/* ==================== macOS 组件类 ====================
+ * 放在 components 层：同一元素上的 Tailwind 工具类仍可覆盖。
+ */
+@layer components {
+  /* 侧栏：半透明 + 背景模糊，透出窗口底色，近似 NSVisualEffectView 的 vibrancy */
+  .wt-sidebar {
+    background: var(--wt-sidebar);
+    -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    backdrop-filter: blur(40px) saturate(1.8);
+    border-right: 1px solid var(--wt-separator);
+  }
+  .wt-sidebar-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--wt-text);
+    transition: background-color 0.12s;
+  }
+  .wt-sidebar-item:hover {
+    background: var(--wt-hover);
+  }
+  .wt-sidebar-item[data-active="true"] {
+    background: var(--wt-sidebar-selected);
+  }
+  .wt-sidebar-heading {
+    padding: 0 8px;
+    margin: 10px 0 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--wt-text-muted);
+  }
+
+  /* 右栏检查器 */
+  .wt-inspector {
+    background: var(--wt-bg-sidebar);
+    border-left: 1px solid var(--wt-separator);
+  }
+
+  /* 分组内嵌卡片 */
+  .wt-card {
+    background: var(--wt-surface);
+    border-radius: var(--wt-radius-card);
+    box-shadow: var(--wt-shadow-card);
+  }
+  .wt-card-interactive {
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .wt-card-interactive:hover {
+    box-shadow: var(--wt-shadow-card), 0 4px 14px rgba(0, 0, 0, 0.06);
+  }
+  .wt-card-interactive:active {
+    transform: scale(0.99);
+  }
+  .wt-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--wt-text);
+    letter-spacing: -0.005em;
+  }
+  .wt-group-heading {
+    padding: 0 4px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--wt-text-muted);
+  }
+
+  /* 大标题 + 副标题 */
+  .wt-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--wt-text);
+  }
+  .wt-subtitle {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--wt-text-tertiary);
+  }
+  .wt-num {
+    font-family: var(--wt-font-rounded);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* 工具栏：半透明、细分隔线，类似 NSToolbar 统一样式 */
+  .wt-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    flex-shrink: 0;
+    background: var(--wt-toolbar);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    border-bottom: 1px solid var(--wt-separator);
+  }
+
+  /* 分段控件 NSSegmentedControl */
+  .wt-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--wt-radius-control);
+    background: var(--wt-fill);
+    flex-shrink: 0;
+  }
+  .wt-segment {
+    padding: 2px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--wt-text-secondary);
+    white-space: nowrap;
+    transition: background-color 0.12s, color 0.12s;
+  }
+  .wt-segment:hover {
+    color: var(--wt-text);
+  }
+  .wt-segment[data-active="true"] {
+    background: var(--wt-surface);
+    color: var(--wt-text);
+    box-shadow: var(--wt-shadow-control);
+  }
+
+  /* 按钮 */
+  .wt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    color: var(--wt-text);
+    background: var(--wt-surface);
+    box-shadow: var(--wt-shadow-control);
+    transition: background-color 0.12s, opacity 0.12s, filter 0.12s;
+  }
+  .wt-btn:hover {
+    filter: brightness(0.97);
+  }
+  .wt-btn:disabled {
+    opacity: 0.45;
+  }
+  .wt-btn-primary {
+    color: #ffffff;
+    background: var(--wt-accent);
+    box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.15), inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+  }
+  .wt-btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .wt-btn-plain {
+    box-shadow: none;
+    background: var(--wt-fill);
+  }
+
+  /* 文本框 */
+  .wt-field {
+    border-radius: 6px;
+    background: var(--wt-surface);
+    box-shadow: inset 0 0 0 1px var(--wt-border-input);
+    color: var(--wt-text);
+    outline: none;
+    transition: box-shadow 0.12s;
+  }
+  .wt-field:focus,
+  .wt-field:focus-within {
+    box-shadow: inset 0 0 0 1px var(--wt-accent), 0 0 0 3px var(--wt-accent-bg);
+  }
+  .wt-search {
+    border-radius: 7px;
+    background: var(--wt-fill);
+    transition: box-shadow 0.12s;
+  }
+  .wt-search:focus-within {
+    box-shadow: 0 0 0 3px var(--wt-accent-bg), inset 0 0 0 1px var(--wt-accent);
+  }
+
+  /* 标签胶囊 */
+  .wt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--wt-text-secondary);
+    background: var(--wt-fill);
+    white-space: nowrap;
+    transition: background-color 0.12s, color 0.12s;
+  }
+  .wt-chip:hover {
+    background: var(--wt-fill-strong);
+  }
+  .wt-chip[data-active="true"] {
+    color: #ffffff;
+    background: var(--wt-accent);
+  }
+
+  /* 设置风格的图标方块 */
+  .wt-icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    color: #ffffff;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25), 0 0.5px 1px rgba(0, 0, 0, 0.12);
   }
 }
 
@@ -294,16 +603,16 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--wt-text-secondary);
-  background: var(--wt-bg);
+  background: var(--wt-fill);
 }
 .wt-md code {
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--wt-fill);
   padding: 0 4px;
   border-radius: 4px;
   font-size: 12px;
 }
 .wt-md pre {
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--wt-fill);
   padding: 8px 10px;
   border-radius: 8px;
   margin: 8px 0;
@@ -312,14 +621,14 @@
 .wt-md hr {
   margin: 12px 0;
   border: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid var(--wt-separator);
 }
 .wt-md a {
   color: var(--wt-accent);
   text-decoration: underline;
 }
 .wt-md blockquote {
-  border-left: 2px solid rgba(0, 0, 0, 0.15);
+  border-left: 2px solid var(--wt-fill-strong);
   padding-left: 12px;
   color: var(--wt-text-tertiary);
   margin: 8px 0;

@@ -4,10 +4,10 @@ import type { BlackboxApi, InsightItem, InsightsData } from "@/lib/pywebview";
 import { Badge } from "@/app/lib/utils";
 
 const TYPE_META: Record<string, { icon: typeof Sparkles; color: string; label: string }> = {
-  best_time: { icon: Sparkles, color: "#af52de", label: "最佳时段" },
-  warning: { icon: AlertTriangle, color: "#ff9500", label: "注意" },
-  wow: { icon: TrendingUp, color: "#34c759", label: "周环比" },
-  goal: { icon: Target, color: "#007aff", label: "目标" },
+  best_time: { icon: Sparkles, color: "var(--wt-purple)", label: "最佳时段" },
+  warning: { icon: AlertTriangle, color: "var(--wt-warning)", label: "注意" },
+  wow: { icon: TrendingUp, color: "var(--wt-success)", label: "周环比" },
+  goal: { icon: Target, color: "var(--wt-accent)", label: "目标" },
 }
 
 type Phase = "loading" | "generating" | "done" | "error"
@@ -97,7 +97,7 @@ export function InsightsView({ api }: { api: BlackboxApi | null }) {
   return (
     <div className="flex-1 overflow-y-auto px-5 py-3">
       {/* 洞察卡片 */}
-      <div className="rounded-xl border border-[var(--wt-border)] bg-white p-5 shadow-sm"
+      <div className="wt-card p-5"
            style={{ background: "linear-gradient(135deg, rgba(232,93,93,0.04), rgba(0,122,255,0.03))" }}>
         <div className="flex items-center gap-2 mb-4">
           <Brain className="w-5 h-5 text-[var(--wt-accent)]" />
@@ -108,7 +108,7 @@ export function InsightsView({ api }: { api: BlackboxApi | null }) {
           <button
             onClick={generate}
             disabled={busy}
-            className="ml-auto flex items-center gap-1.5 rounded-lg border border-[var(--wt-border)] px-3 py-1.5 text-[12px] text-[var(--wt-text-secondary)] hover:bg-black/[0.04] transition-all disabled:opacity-50"
+            className="ml-auto flex items-center gap-1.5 rounded-lg border border-[var(--wt-border)] px-3 py-1.5 text-[12px] text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill)] transition-all disabled:opacity-50"
           >
             <RefreshCw className={`w-3 h-3 ${busy ? "animate-spin" : ""}`} />
             {phase === "generating" ? "生成中..." : "重新生成"}
@@ -144,7 +144,7 @@ export function InsightsView({ api }: { api: BlackboxApi | null }) {
                 const meta = TYPE_META[ins.type] ?? TYPE_META.wow
                 const Icon = meta.icon
                 return (
-                  <div key={i} className="rounded-lg border border-[var(--wt-border)] bg-white/70 p-3.5">
+                  <div key={i} className="rounded-lg border border-[var(--wt-border)] bg-[var(--wt-surface-translucent)] p-3.5">
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: meta.color }} />
                       <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: meta.color }}>

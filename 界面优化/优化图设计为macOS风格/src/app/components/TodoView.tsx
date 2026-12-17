@@ -51,10 +51,10 @@ import { MiniDonut } from "@/app/components/MiniDonut";
 
 // 优先级 → 标签 + 左色条（PRD §4.4：urgent 红 / high 橙 / normal 蓝 / low 灰）
 const PRI_META: Record<TodoPriority, { label: string; chip: string; bar: string }> = {
-  urgent: { label: "紧急", chip: "text-[var(--wt-danger)] bg-[rgba(255,59,48,0.1)]", bar: "#ff3b30" },
-  high: { label: "高", chip: "text-[#b76b00] bg-[rgba(255,159,10,0.14)]", bar: "#ff9500" },
-  normal: { label: "中", chip: "text-[var(--wt-accent)] bg-[var(--wt-accent-bg)]", bar: "#0071e3" },
-  low: { label: "低", chip: "text-[var(--wt-text-muted)] bg-black/[0.06]", bar: "#8e8e93" },
+  urgent: { label: "紧急", chip: "text-[var(--wt-danger)] bg-[var(--wt-danger-bg)]", bar: "var(--wt-danger)" },
+  high: { label: "高", chip: "text-[var(--wt-warning-text)] bg-[var(--wt-warning-bg)]", bar: "var(--wt-warning)" },
+  normal: { label: "中", chip: "text-[var(--wt-accent)] bg-[var(--wt-accent-bg)]", bar: "var(--wt-accent)" },
+  low: { label: "低", chip: "text-[var(--wt-text-muted)] bg-[var(--wt-fill)]", bar: "var(--wt-gray)" },
 };
 
 // 优先级排序权重（PRD §4.4：优先级 高→中→低 主序，同优先级按 sort_order 微调）
@@ -64,17 +64,17 @@ const byPriorityThenOrder = (a: Todo, b: Todo) =>
 
 // 看板三列
 const COLUMNS: { key: TodoStatus; label: string; dot: string }[] = [
-  { key: "pending", label: "待办", dot: "#8e8e93" },
-  { key: "in_progress", label: "进行中", dot: "#0071e3" },
-  { key: "done", label: "已完成", dot: "#34c759" },
+  { key: "pending", label: "待办", dot: "var(--wt-gray)" },
+  { key: "in_progress", label: "进行中", dot: "var(--wt-accent)" },
+  { key: "done", label: "已完成", dot: "var(--wt-success)" },
 ];
 
 // 来源维度列（P4-B 多维视图；只读分组，不可拖拽改来源）
 const SOURCE_COLUMNS: { key: string; label: string; dot: string }[] = [
-  { key: "manual", label: "手动", dot: "#8e8e93" },
-  { key: "daily_report", label: "日报", dot: "#0071e3" },
-  { key: "weekly_report", label: "周报", dot: "#af52de" },
-  { key: "monthly_report", label: "月报", dot: "#ff9500" },
+  { key: "manual", label: "手动", dot: "var(--wt-gray)" },
+  { key: "daily_report", label: "日报", dot: "var(--wt-accent)" },
+  { key: "weekly_report", label: "周报", dot: "var(--wt-purple)" },
+  { key: "monthly_report", label: "月报", dot: "var(--wt-warning)" },
 ];
 
 // 三态复选框循环：pending → in_progress → done → pending
@@ -498,7 +498,7 @@ export function TodoView({
   ];
 
   // 今日工作实况（P3 §4.7：复用 category_stats，纯 DB 无 LLM；与任务统计同屏看「该做什么 + 实际做了什么」）
-  const DONUT_PALETTE = ["#0071e3", "#34c759", "#ff9500", "#af52de", "#ff3b30", "#5856d6"];
+  const DONUT_PALETTE = ["var(--wt-accent)", "var(--wt-success)", "var(--wt-warning)", "var(--wt-purple)", "var(--wt-danger)", "var(--wt-indigo)"];
   const totalActive = catStats?.total_active ?? 0;
   const catSegments = (catStats && totalActive > 0)
     ? [...catStats.items]
@@ -510,10 +510,7 @@ export function TodoView({
   return (
     <>
       {/* Toolbar */}
-      <div
-        className="flex items-center gap-2 px-5 h-11 shrink-0 border-b border-black/[0.07]"
-        style={{ background: "rgba(245,245,247,0.8)", backdropFilter: "blur(20px)" }}
-      >
+      <div className="wt-toolbar px-5">
         <p className="text-[13px] font-semibold text-[var(--wt-text)]">待办看板</p>
         <span className="text-[10px] text-[var(--wt-text-muted)]">
           {stats.today_pending + stats.overdue} 条未完成
@@ -528,8 +525,8 @@ export function TodoView({
           disabled={drafts.length === 0}
           className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all disabled:opacity-50 ${
             drafts.length
-              ? "bg-[rgba(255,159,10,0.12)] text-[#b76b00] hover:bg-[rgba(255,159,10,0.2)]"
-              : "bg-black/[0.06] text-[var(--wt-text-muted)]"
+              ? "bg-[var(--wt-warning-bg)] text-[var(--wt-warning-text)] hover:bg-[rgba(255,159,10,0.2)]"
+              : "bg-[var(--wt-fill)] text-[var(--wt-text-muted)]"
           }`}
         >
           待确认
@@ -544,7 +541,7 @@ export function TodoView({
         <button
           onClick={extract}
           disabled={extracting}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.06] text-[var(--wt-text-secondary)] hover:bg-black/[0.1] disabled:opacity-60 transition-all"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--wt-fill)] text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill-strong)] disabled:opacity-60 transition-all"
         >
           {extracting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
           {extracting ? "提取中" : "从报告提取"}
@@ -554,7 +551,7 @@ export function TodoView({
         <button
           onClick={generateAdvices}
           disabled={generating}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[rgba(175,82,222,0.12)] text-[#af52de] hover:bg-[rgba(175,82,222,0.2)] disabled:opacity-60 transition-all"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--wt-purple-bg)] text-[var(--wt-purple)] hover:bg-[rgba(175,82,222,0.2)] disabled:opacity-60 transition-all"
           title="结合当日活动，AI 为未完成待办提出推进建议"
         >
           {generating ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
@@ -564,7 +561,7 @@ export function TodoView({
         {/* 待办提醒检查（P3 §4.9，手动触发；后端每小时自动） */}
         <button
           onClick={notifyCheck}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.06] text-[var(--wt-text-secondary)] hover:bg-black/[0.1] transition-all"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--wt-fill)] text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill-strong)] transition-all"
           title="检查逾期/即将到期待办并发桌面提醒"
         >
           <Bell className="w-3 h-3" /> 提醒
@@ -581,7 +578,7 @@ export function TodoView({
         {/* 导出表格 */}
         <button
           onClick={exportCsv}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.06] text-[var(--wt-text-secondary)] hover:bg-black/[0.1] transition-all"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--wt-fill)] text-[var(--wt-text-secondary)] hover:bg-[var(--wt-fill-strong)] transition-all"
           title="导出为 CSV（Excel / 飞书多维表格可用）"
         >
           <Download className="w-3 h-3" /> 导出
@@ -609,7 +606,7 @@ export function TodoView({
             </button>
             <button
               onClick={() => setOverdueDismissed(true)}
-              className="shrink-0 px-2 py-1 rounded-full text-[11px] font-medium text-[var(--wt-text-muted)] hover:bg-black/[0.06] transition-all"
+              className="shrink-0 px-2 py-1 rounded-full text-[11px] font-medium text-[var(--wt-text-muted)] hover:bg-[var(--wt-fill)] transition-all"
             >
               稍后
             </button>
@@ -621,7 +618,7 @@ export function TodoView({
           {statCards.map((c) => (
             <div
               key={c.label}
-              className="rounded-xl border border-black/[0.07] bg-white/70 px-3.5 py-2.5"
+              className="rounded-xl border border-[var(--wt-separator)] bg-[var(--wt-surface-translucent)] px-3.5 py-2.5"
               style={{ backdropFilter: "blur(8px)" }}
             >
               <p className="text-[10.5px] text-[var(--wt-text-muted)]">{c.label}</p>
@@ -633,7 +630,7 @@ export function TodoView({
         </div>
 
         {/* 今日工作实况（P3 §4.7：任务统计旁叠加当日采集活动） */}
-        <div className="rounded-xl border border-black/[0.07] bg-white/70 p-3 flex items-center gap-4" style={{ backdropFilter: "blur(8px)" }}>
+        <div className="rounded-xl border border-[var(--wt-separator)] bg-[var(--wt-surface-translucent)] p-3 flex items-center gap-4" style={{ backdropFilter: "blur(8px)" }}>
           <MiniDonut
             segments={catSegments}
             size={72}
@@ -676,16 +673,16 @@ export function TodoView({
         {advices.length > 0 && (
           <div className="rounded-xl border border-[rgba(175,82,222,0.2)] bg-[rgba(175,82,222,0.04)] p-3 space-y-2">
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#af52de]" />
+              <Sparkles className="w-3.5 h-3.5 text-[var(--wt-purple)]" />
               <p className="text-[12px] font-semibold text-[var(--wt-text)]">推进建议</p>
               <span className="text-[10px] text-[var(--wt-text-muted)]">基于当日活动，可采纳或忽略</span>
             </div>
             {advices.map((a) => (
-              <div key={a.id} className="flex items-start gap-2.5 rounded-lg bg-white/70 px-3 py-2">
+              <div key={a.id} className="flex items-start gap-2.5 rounded-lg bg-[var(--wt-surface-translucent)] px-3 py-2">
                 <span className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${
                   a.suggestion_type === "start" ? "bg-[var(--wt-accent-bg)] text-[var(--wt-accent)]"
-                  : a.suggestion_type === "progress" ? "bg-[rgba(52,199,89,0.14)] text-[#1d9b3e]"
-                  : "bg-black/[0.06] text-[var(--wt-text-muted)]"
+                  : a.suggestion_type === "progress" ? "bg-[var(--wt-success-bg)] text-[var(--wt-success-text)]"
+                  : "bg-[var(--wt-fill)] text-[var(--wt-text-muted)]"
                 }`}>
                   {a.suggestion_type === "start" ? "开始" : a.suggestion_type === "progress" ? "推进" : "卡住"}
                 </span>
@@ -705,7 +702,7 @@ export function TodoView({
                 </button>
                 <button
                   onClick={() => dismissAdvice(a.id)}
-                  className="shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-medium text-[var(--wt-text-muted)] hover:bg-black/[0.06] transition-all"
+                  className="shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-medium text-[var(--wt-text-muted)] hover:bg-[var(--wt-fill)] transition-all"
                 >
                   忽略
                 </button>
@@ -718,21 +715,21 @@ export function TodoView({
         {notice.kind && (
           <div
             className={`flex items-center gap-2 rounded-xl border p-3 ${
-              notice.kind === "ok" ? "border-green-200 bg-green-50/70" : "border-orange-200 bg-orange-50/70"
+              notice.kind === "ok" ? "border-[var(--wt-success)]/30 bg-[var(--wt-success-bg)]" : "border-[var(--wt-warning)]/30 bg-[var(--wt-warning-bg)]"
             }`}
           >
             {notice.kind === "ok" ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-green-600 shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--wt-success-text)] shrink-0" />
             ) : (
-              <AlertTriangle className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+              <AlertTriangle className="w-3.5 h-3.5 text-[var(--wt-warning)] shrink-0" />
             )}
-            <p className={`text-[11.5px] break-all ${notice.kind === "ok" ? "text-green-700" : "text-orange-700"}`}>
+            <p className={`text-[11.5px] break-all ${notice.kind === "ok" ? "text-[var(--wt-success-text)]" : "text-[var(--wt-warning-text)]"}`}>
               {notice.msg}
             </p>
             {notice.kind === "ok" && notice.path && (
               <button
                 onClick={openFolder}
-                className="ml-auto shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-green-700 border border-green-300 bg-white hover:bg-green-50 transition-all"
+                className="ml-auto shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-[var(--wt-success-text)] border border-[var(--wt-success)]/30 bg-[var(--wt-surface)] hover:bg-[var(--wt-success-bg)] transition-all"
               >
                 <FolderOpen className="w-3 h-3" /> 打开文件夹
               </button>
@@ -743,7 +740,7 @@ export function TodoView({
         {/* 新建表单（inline 展开） */}
         {showAdd && (
           <div
-            className="rounded-xl border border-black/10 bg-white/70 p-3 space-y-2"
+            className="rounded-xl border border-[var(--wt-separator)] bg-[var(--wt-surface-translucent)] p-3 space-y-2"
             style={{ backdropFilter: "blur(8px)" }}
           >
             <input
@@ -758,7 +755,7 @@ export function TodoView({
               <select
                 value={addPri}
                 onChange={(e) => setAddPri(e.target.value as TodoPriority)}
-                className="text-[11px] bg-black/[0.06] rounded-full px-2 py-0.5 outline-none"
+                className="text-[11px] bg-[var(--wt-fill)] rounded-full px-2 py-0.5 outline-none"
               >
                 <option value="urgent">紧急</option>
                 <option value="high">高</option>
@@ -769,7 +766,7 @@ export function TodoView({
                 type="date"
                 value={addDue}
                 onChange={(e) => setAddDue(e.target.value)}
-                className="text-[11px] bg-black/[0.06] rounded-full px-2 py-0.5 outline-none text-[var(--wt-text-secondary)]"
+                className="text-[11px] bg-[var(--wt-fill)] rounded-full px-2 py-0.5 outline-none text-[var(--wt-text-secondary)]"
               />
               <div className="flex-1" />
               <button onClick={() => setShowAdd(false)} className="text-[11px] text-[var(--wt-text-muted)] px-2 py-0.5">
@@ -797,7 +794,7 @@ export function TodoView({
             >
               <div
                 className="w-[18px] h-[18px] rounded-md flex items-center justify-center shrink-0"
-                style={{ background: "linear-gradient(135deg,#0071e3,#af52de)" }}
+                style={{ background: "linear-gradient(135deg,var(--wt-accent),var(--wt-purple))" }}
               >
                 <Sparkles className="w-2.5 h-2.5 text-white" />
               </div>
@@ -844,19 +841,18 @@ export function TodoView({
         {/* 视图维度切换（P4-B §4.1；archive = 删除归档 v4.4） */}
         <div className="flex items-center gap-1 mt-2">
           <span className="text-[11px] text-[var(--wt-text-muted)] mr-1">视图</span>
+          <div className="wt-segmented">
           {([["status", "按状态"], ["source", "按来源"], ["archive", "归档"]] as const).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setViewMode(k)}
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-all ${
-                viewMode === k
-                  ? "bg-[var(--wt-accent)] text-white"
-                  : "bg-black/[0.06] text-[var(--wt-text-secondary)] hover:bg-black/[0.1]"
-              }`}
+              data-active={viewMode === k}
+              className="wt-segment"
             >
               {label}
             </button>
           ))}
+          </div>
         </div>
 
         {/* 看板 / 删除归档（v4.4） */}
@@ -976,11 +972,11 @@ function ArchivePanel({
 }) {
   return (
     <div
-      className="mt-2 rounded-xl border border-black/[0.07] bg-white/70"
+      className="mt-2 rounded-xl border border-[var(--wt-separator)] bg-[var(--wt-surface-translucent)]"
       style={{ backdropFilter: "blur(8px)" }}
     >
       {/* 头部：标题 + 计数 + 搜索框 */}
-      <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-black/[0.05]">
+      <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-[var(--wt-separator)]">
         <Archive className="w-3.5 h-3.5 text-[var(--wt-text-muted)] shrink-0" />
         <p className="text-[12px] font-semibold text-[var(--wt-text)]">删除归档</p>
         <span className="text-[10px] text-[var(--wt-text-muted)] truncate">
@@ -993,7 +989,7 @@ function ArchivePanel({
             value={keyword}
             onChange={(e) => onKeyword(e.target.value)}
             placeholder="搜索标题 / 备注..."
-            className="pl-6 pr-2 py-1 rounded-full text-[11px] bg-black/[0.06] outline-none w-44 focus:bg-black/[0.09] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)]"
+            className="pl-6 pr-2 py-1 rounded-full text-[11px] bg-[var(--wt-fill)] outline-none w-44 focus:bg-[var(--wt-fill-strong)] text-[var(--wt-text)] placeholder:text-[var(--wt-text-muted)]"
           />
         </div>
       </div>
@@ -1009,10 +1005,10 @@ function ArchivePanel({
         ) : (
           <>
             {items.map((t) => (
-              <div key={t.id} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-black/[0.03]">
+              <div key={t.id} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[var(--wt-hover)]">
                 <span
                   className="w-1 h-7 rounded-full shrink-0"
-                  style={{ background: PRI_META[t.priority]?.bar ?? "#8e8e93" }}
+                  style={{ background: PRI_META[t.priority]?.bar ?? "var(--wt-gray)" }}
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-[12px] text-[var(--wt-text)] truncate">{t.title}</p>
@@ -1053,7 +1049,7 @@ function ArchivePanel({
               <button
                 onClick={onLoadMore}
                 disabled={loading}
-                className="self-center mt-1 px-3 py-1 rounded-full text-[11px] font-medium text-[var(--wt-text-secondary)] bg-black/[0.06] hover:bg-black/[0.1] disabled:opacity-60 transition-all"
+                className="self-center mt-1 px-3 py-1 rounded-full text-[11px] font-medium text-[var(--wt-text-secondary)] bg-[var(--wt-fill)] hover:bg-[var(--wt-fill-strong)] disabled:opacity-60 transition-all"
               >
                 {loading ? "加载中..." : `加载更多（${items.length}/${total}）`}
               </button>
@@ -1081,13 +1077,13 @@ function KanbanColumn({
     <div
       ref={setNodeRef}
       className={`rounded-xl border p-2.5 min-h-[160px] transition-colors ${
-        isOver ? "border-[rgba(0,113,227,0.4)] bg-[rgba(0,113,227,0.04)]" : "border-black/[0.07] bg-black/[0.015]"
+        isOver ? "border-[rgba(0,113,227,0.4)] bg-[rgba(0,113,227,0.04)]" : "border-[var(--wt-separator)] bg-[var(--wt-hover)]"
       }`}
     >
       <div className="flex items-center gap-1.5 px-1 pb-2">
         <span className="w-1.5 h-1.5 rounded-full" style={{ background: col.dot }} />
         <p className="text-[12px] font-semibold text-[var(--wt-text-secondary)]">{col.label}</p>
-        <span className="text-[10px] font-semibold text-[var(--wt-text-muted)] bg-black/[0.06] px-1.5 py-0.5 rounded-full">
+        <span className="text-[10px] font-semibold text-[var(--wt-text-muted)] bg-[var(--wt-fill)] px-1.5 py-0.5 rounded-full">
           {count}
         </span>
       </div>
@@ -1156,9 +1152,9 @@ function TodoCardContent({
 
   return (
     <div
-      className={`group relative rounded-xl border bg-white/80 overflow-hidden transition-all hover:border-[rgba(0,113,227,0.3)] hover:shadow-sm ${
+      className={`group relative rounded-xl border bg-[var(--wt-surface-translucent)] overflow-hidden transition-all hover:border-[rgba(0,113,227,0.3)] hover:shadow-sm ${
         overlay ? "shadow-xl rotate-1 cursor-grabbing" : ""
-      } ${isDone ? "border-black/[0.06]" : "border-black/10"}`}
+      } ${isDone ? "border-[var(--wt-separator)]" : "border-[var(--wt-separator)]"}`}
       style={{ backdropFilter: "blur(8px)" }}
     >
       {/* 优先级左色条 */}
@@ -1220,7 +1216,7 @@ function TodoCardContent({
             <span className={`text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full ${pm.chip}`}>{pm.label}</span>
             {/* 来源（可下钻到对应报告） */}
             {sm.manual ? (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium text-[var(--wt-text-muted)] bg-black/[0.05]">
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium text-[var(--wt-text-muted)] bg-[var(--wt-fill)]">
                 {sm.label}
               </span>
             ) : (
@@ -1259,7 +1255,7 @@ function TodoCardContent({
           <button
             onClick={onStartEdit}
             onPointerDown={(e) => e.stopPropagation()}
-            className="p-1 rounded-md hover:bg-black/[0.06] text-[var(--wt-text-muted)]"
+            className="p-1 rounded-md hover:bg-[var(--wt-fill)] text-[var(--wt-text-muted)]"
             title="编辑"
           >
             <Pencil className="w-3 h-3" />
@@ -1319,7 +1315,7 @@ function TodoProgress({ value, onChange }: { value: number; onChange: (v: number
       title="点击调节进度（100% 自动标记完成）"
       className="flex items-center gap-1.5 mt-1.5 w-full"
     >
-      <div className="flex-1 h-[3px] bg-black/[0.08] rounded-full overflow-hidden">
+      <div className="flex-1 h-[3px] bg-[var(--wt-fill-strong)] rounded-full overflow-hidden">
         <div
           className="h-full rounded-full transition-all"
           style={{ width: `${value}%`, background: value > 0 ? "var(--wt-accent)" : "transparent" }}
@@ -1356,7 +1352,7 @@ function DraftRow({
   onDrop: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-white/60 border border-black/[0.07]">
+    <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[var(--wt-surface-translucent)] border border-[var(--wt-separator)]">
       <div className="w-4 h-4 rounded-full border-[1.5px] border-[var(--wt-text-faint)] shrink-0" />
       <div className="flex-1 min-w-0">
         {editing ? (
@@ -1381,19 +1377,19 @@ function DraftRow({
       <div className="flex items-center gap-1 shrink-0">
         <button
           onClick={onStartEdit}
-          className="flex items-center gap-0.5 px-2 py-1 rounded-md text-[10.5px] font-medium text-[var(--wt-text-secondary)] border border-black/10 bg-white hover:bg-black/[0.06]"
+          className="flex items-center gap-0.5 px-2 py-1 rounded-md text-[10.5px] font-medium text-[var(--wt-text-secondary)] border border-[var(--wt-separator)] bg-[var(--wt-surface)] hover:bg-[var(--wt-fill)]"
         >
           <Pencil className="w-2.5 h-2.5" /> 编辑
         </button>
         <button
           onClick={onDrop}
-          className="px-2 py-1 rounded-md text-[10.5px] font-medium text-[var(--wt-text-muted)] border border-black/10 bg-white hover:bg-[var(--wt-danger)] hover:text-white hover:border-[var(--wt-danger)]"
+          className="px-2 py-1 rounded-md text-[10.5px] font-medium text-[var(--wt-text-muted)] border border-[var(--wt-separator)] bg-[var(--wt-surface)] hover:bg-[var(--wt-danger)] hover:text-white hover:border-[var(--wt-danger)]"
         >
           丢弃
         </button>
         <button
           onClick={onAdopt}
-          className="flex items-center gap-0.5 px-2 py-1 rounded-md text-[10.5px] font-medium text-[var(--wt-success)] border border-[rgba(52,199,89,0.4)] bg-white hover:bg-[var(--wt-success)] hover:text-white"
+          className="flex items-center gap-0.5 px-2 py-1 rounded-md text-[10.5px] font-medium text-[var(--wt-success)] border border-[rgba(52,199,89,0.4)] bg-[var(--wt-surface)] hover:bg-[var(--wt-success)] hover:text-white"
         >
           <Check className="w-2.5 h-2.5" /> 采纳
         </button>
