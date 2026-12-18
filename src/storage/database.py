@@ -215,6 +215,60 @@ CREATE TABLE IF NOT EXISTS projects (
 -- 待办项目关联列（迁移添加）
 -- projects 关联通过 todos.project_id 软关联
 
+-- 项目里程碑
+CREATE TABLE IF NOT EXISTS project_milestones (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    due_date    TEXT,
+    start_date  TEXT,
+    completed   INTEGER DEFAULT 0,
+    blocked     INTEGER DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+-- 已确认父待办下的子任务
+CREATE TABLE IF NOT EXISTS todo_subtasks (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    todo_id     INTEGER NOT NULL,
+    title       TEXT NOT NULL,
+    due_date    TEXT,
+    start_date  TEXT,
+    completed   INTEGER DEFAULT 0,
+    blocked     INTEGER DEFAULT 0,
+    sort_order  REAL NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+-- 受阻反馈（同一节点可多次追加）
+CREATE TABLE IF NOT EXISTS project_block_feedback (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  INTEGER NOT NULL,
+    node_type   TEXT NOT NULL,
+    node_id     INTEGER NOT NULL,
+    feedback    TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+);
+
+-- 项目归集规则：窗口标题包含 / 进程名
+CREATE TABLE IF NOT EXISTS project_match_rules (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id      INTEGER NOT NULL,
+    title_contains  TEXT DEFAULT '',
+    process_name    TEXT DEFAULT '',
+    created_at      TEXT NOT NULL
+);
+
+-- 拆分草案：确认前单独保存，不占用 todos
+CREATE TABLE IF NOT EXISTS project_breakdown_drafts (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  INTEGER NOT NULL UNIQUE,
+    payload     TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
 -- 索引
 CREATE INDEX IF NOT EXISTS idx_sessions_start ON sessions(start_time);
 CREATE INDEX IF NOT EXISTS idx_sessions_process ON sessions(process_name);
@@ -233,6 +287,10 @@ CREATE INDEX IF NOT EXISTS idx_notes_pinned ON notes(pinned);
 CREATE INDEX IF NOT EXISTS idx_notes_deleted ON notes(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_notes_linked_todo ON notes(linked_todo_id);
 CREATE INDEX IF NOT EXISTS idx_projects_archived ON projects(archived);
+CREATE INDEX IF NOT EXISTS idx_milestones_project ON project_milestones(project_id);
+CREATE INDEX IF NOT EXISTS idx_subtasks_todo ON todo_subtasks(todo_id);
+CREATE INDEX IF NOT EXISTS idx_block_feedback_node ON project_block_feedback(project_id, node_type, node_id);
+CREATE INDEX IF NOT EXISTS idx_match_rules_project ON project_match_rules(project_id);
 """
 
 
@@ -327,7 +385,11 @@ class Database:
             ("todos", "progress", "INTEGER NOT NULL DEFAULT 0"),
             ("todos", "deleted_at", "TEXT"),
             ("todos", "project_id", "INTEGER"),
+            ("todos", "start_date", "TEXT"),
+            ("todos", "milestone_id", "INTEGER"),
+            ("todos", "blocked", "INTEGER DEFAULT 0"),
             ("notes", "tags", "TEXT DEFAULT ''"),
+            ("notes", "project_id", "INTEGER"),
         ]
         for table, column, col_type in migrations:
             try:
@@ -1182,7 +1244,7 @@ class Database:
         allowed = {
             "title", "status", "priority", "note", "due_date", "is_draft",
             "updated_at", "completed_at", "source_type", "source_ref", "sort_order",
-            "progress",
+            "progress", "project_id", "start_date", "milestone_id", "blocked",
         }
         updates = {k: v for k, v in fields.items() if k in allowed}
         if not updates:
@@ -1487,7 +1549,7 @@ class Database:
 
     def update_note(self, note_id: int, fields: dict) -> bool:
         """更新速记字段"""
-        allowed = {"content", "tags", "source", "source_ref", "linked_todo_id", "pinned"}
+        allowed = {"content", "tags", "source", "source_ref", "linked_todo_id", "pinned", "project_id"}
         sets = []
         vals = []
         for k in allowed:
@@ -1497,6 +1559,8 @@ class Database:
                     v = int(bool(v)) if v is not None else 0
                 if k == "linked_todo_id":
                     v = v if v else None
+                if k == "project_id":
+                    v = int(v) if v else None
                 sets.append(f"{k} = ?")
                 vals.append(v)
         if not sets:

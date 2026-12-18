@@ -59,6 +59,7 @@ import { TodoView } from "@/app/components/TodoView";
 import { DashboardView } from "@/app/components/DashboardView";
 import { QuickNoteView } from "@/app/components/QuickNoteView";
 import { InsightsView } from "@/app/components/InsightsView";
+import { ProjectView } from "@/app/components/ProjectView";
 import { GlobalSearchModal } from "@/app/components/GlobalSearchModal";
 
 // ==================== 主应用 ====================
@@ -422,6 +423,7 @@ export default function App() {
             <DashboardView api={api} onNavigate={navigate} />
           )}
           {view === "quicknote" && <QuickNoteView api={api} initialKeyword={noteKeyword} />}
+          {view === "projects" && <ProjectView api={api} />}
           {view === "report" && (
             <>
               {/* Toolbar */}

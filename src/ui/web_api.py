@@ -1802,6 +1802,305 @@ class BlackboxAPI:
             logger.exception("全局搜索失败")
             return empty
 
+    # ==================== 项目管理 ====================
+
+    def _projects(self):
+        from src.storage.project_store import ProjectStore
+        return ProjectStore(self._engine._db)
+
+    def get_project_list(self) -> list[dict]:
+        """项目列表：本周时长、未完成待办数、是否受阻"""
+        try:
+            return self._projects().list_projects(include_archived=False)
+        except Exception:
+            logger.exception("查询项目列表失败")
+            return []
+
+    def get_project_detail(self, project_id: int) -> dict:
+        try:
+            detail = self._projects().project_detail(int(project_id))
+            return detail or {"ok": False, "error": "项目不存在"}
+        except Exception as e:
+            logger.exception("查询项目详情失败")
+            return {"ok": False, "error": str(e)}
+
+    def link_todo_to_project(self, todo_id: int, project_id: int | None = None) -> dict:
+        try:
+            pid = int(project_id) if project_id else None
+            ok = self._projects().link_todo(int(todo_id), pid)
+            return {"ok": ok}
+        except Exception as e:
+            logger.exception("关联待办失败")
+            return {"ok": False, "error": str(e)}
+
+    def link_note_to_project(self, note_id: int, project_id: int | None = None) -> dict:
+        try:
+            pid = int(project_id) if project_id else None
+            ok = self._projects().link_note(int(note_id), pid)
+            return {"ok": ok}
+        except Exception as e:
+            logger.exception("关联速记失败")
+            return {"ok": False, "error": str(e)}
+
+    def add_project_rule(self, project_id: int, title_contains: str = "",
+                         process_name: str = "") -> dict:
+        try:
+            rid = self._projects().add_rule(int(project_id), title_contains, process_name)
+            return {"ok": True, "id": rid}
+        except Exception as e:
+            logger.exception("新增归集规则失败")
+            return {"ok": False, "error": str(e)}
+
+    def delete_project_rule(self, rule_id: int) -> dict:
+        try:
+            ok = self._projects().delete_rule(int(rule_id))
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def add_milestone(self, project_id: int, name: str, due_date: str = "",
+                      start_date: str = "") -> dict:
+        try:
+            name = (name or "").strip()
+            if not name:
+                return {"ok": False, "error": "里程碑名称不能为空"}
+            mid = self._projects().add_milestone(int(project_id), name, due_date, start_date)
+            return {"ok": True, "id": mid}
+        except Exception as e:
+            logger.exception("新增里程碑失败")
+            return {"ok": False, "error": str(e)}
+
+    def update_milestone(self, milestone_id: int, fields: dict) -> dict:
+        try:
+            ok = self._projects().update_milestone(int(milestone_id), dict(fields or {}))
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def delete_milestone(self, milestone_id: int) -> dict:
+        try:
+            ok = self._projects().delete_milestone(int(milestone_id))
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def add_project_todo(self, project_id: int, title: str, due_date: str = "",
+                         milestone_id: int | None = None) -> dict:
+        """个人在项目页手加正式待办（不经过拆分窗口）"""
+        from src.storage.models import TodoRecord
+        try:
+            title = (title or "").strip()
+            if not title:
+                return {"ok": False, "error": "待办内容不能为空"}
+            now = datetime.now().isoformat()
+            todo_id = self._engine._db.insert_todo(TodoRecord(
+                title=title[:200], status="pending", priority="normal",
+                due_date=due_date or "", source_type="manual",
+                is_draft=False, created_at=now, updated_at=now,
+            ))
+            self._engine._db.update_todo(todo_id, {
+                "project_id": int(project_id),
+                "milestone_id": int(milestone_id) if milestone_id else None,
+                "updated_at": now,
+            })
+            return {"ok": True, "id": todo_id}
+        except Exception as e:
+            logger.exception("项目内新建待办失败")
+            return {"ok": False, "error": str(e)}
+
+    def add_subtask(self, todo_id: int, title: str, due_date: str = "",
+                    start_date: str = "") -> dict:
+        try:
+            title = (title or "").strip()
+            if not title:
+                return {"ok": False, "error": "子任务标题不能为空"}
+            sid = self._projects().add_subtask(int(todo_id), title, due_date, start_date)
+            return {"ok": True, "id": sid}
+        except Exception as e:
+            logger.exception("新增子任务失败")
+            return {"ok": False, "error": str(e)}
+
+    def update_subtask(self, subtask_id: int, fields: dict) -> dict:
+        try:
+            ok = self._projects().update_subtask(int(subtask_id), dict(fields or {}))
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def toggle_subtask(self, subtask_id: int, completed: bool) -> dict:
+        try:
+            ok = self._projects().set_subtask_completed(int(subtask_id), bool(completed))
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def set_node_blocked(self, project_id: int, node_type: str, node_id: int,
+                         blocked: bool, feedback: str = "") -> dict:
+        try:
+            ok = self._projects().set_blocked(
+                int(project_id), str(node_type), int(node_id), bool(blocked), feedback or ""
+            )
+            return {"ok": ok}
+        except Exception as e:
+            logger.exception("更新受阻状态失败")
+            return {"ok": False, "error": str(e)}
+
+    def get_breakdown_draft(self, project_id: int) -> dict:
+        try:
+            draft = self._projects().get_draft(int(project_id))
+            return draft or {"project_id": int(project_id), "items": [], "updated_at": ""}
+        except Exception as e:
+            return {"project_id": int(project_id), "items": [], "error": str(e)}
+
+    def save_breakdown_draft(self, project_id: int, items: list) -> dict:
+        """只保存窗口草案，不写正式任务"""
+        try:
+            draft = self._projects().save_draft(int(project_id), list(items or []))
+            return {"ok": True, "draft": draft}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def cancel_breakdown_draft(self, project_id: int) -> dict:
+        """取消拆分：清草案，不写正式任务"""
+        try:
+            self._projects().clear_draft(int(project_id))
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def confirm_breakdown(self, project_id: int, items: list | None = None) -> dict:
+        """个人确认后才写入正式待办和子任务"""
+        try:
+            result = self._projects().confirm_draft(int(project_id), items)
+            return {"ok": True, **result}
+        except Exception as e:
+            logger.exception("确认拆分失败")
+            return {"ok": False, "error": str(e)}
+
+    def request_breakdown(self, project_id: int, current_draft: list | None = None) -> dict:
+        """请 Agent 拆分：异步生成草案，不写正式任务"""
+        try:
+            with self._lock:
+                self._task_seq += 1
+                task_id = f"task-{self._task_seq}"
+                self._tasks[task_id] = {"status": "pending", "result": None, "error": None}
+            threading.Thread(
+                target=self._breakdown_worker,
+                args=(task_id, int(project_id), current_draft),
+                daemon=True,
+                name=f"Breakdown-{task_id}",
+            ).start()
+            return {"task_id": task_id}
+        except Exception as e:
+            return {"task_id": "", "error": str(e)}
+
+    def _breakdown_worker(self, task_id: str, project_id: int, current_draft):
+        try:
+            self._set_task(task_id, status="running")
+            from src.ai.project_breakdown import generate_breakdown_sync
+
+            store = self._projects()
+            evidence = store.collect_evidence(project_id)
+            llm = None
+            rg = getattr(self._engine, "_report_generator", None)
+            if rg is not None:
+                llm = getattr(rg, "_llm", None)
+            items = generate_breakdown_sync(llm, evidence, current_draft)
+            store.save_draft(project_id, items)
+            # 确认前不写 todos / 子任务
+            self._set_task(task_id, status="done", result={"items": items})
+        except Exception as e:
+            logger.exception("拆分任务失败")
+            self._set_task(task_id, status="failed", error=str(e))
+
+    def run_project_agent(self, project_id: int) -> dict:
+        """交给 Agent：写简报；证据对上时勾选已确认子任务；判断受阻时写反馈。不新建正式任务。"""
+        try:
+            from src.ai.project_breakdown import build_briefing
+
+            store = self._projects()
+            evidence = store.collect_evidence(int(project_id))
+            briefing = build_briefing(evidence)
+            note_id = self._engine._db.insert_note(
+                content=briefing, source="agent",
+                source_ref=str(project_id), pinned=True,
+            )
+            store.link_note(note_id, int(project_id))
+
+            checked = []
+            blocked = []
+            corpus_parts = [briefing]
+            for n in evidence.get("notes") or []:
+                corpus_parts.append(str(n.get("content") or ""))
+            for o in evidence.get("ocr") or []:
+                corpus_parts.append(str(o.get("summary") or ""))
+            for r in evidence.get("reports") or []:
+                corpus_parts.append(str(r.get("text") or ""))
+            corpus = "\n".join(corpus_parts)
+
+            for t in evidence.get("todos") or []:
+                for s in t.get("subtasks") or []:
+                    title = str(s.get("title") or "").strip()
+                    if not title or s.get("completed"):
+                        continue
+                    if title in corpus and any(k in corpus for k in ("完成", "已做", "已交付", "勾选")):
+                        store.set_subtask_completed(s["id"], True)
+                        checked.append(s["id"])
+                if t.get("status") != "done" and not t.get("blocked"):
+                    if any(k in corpus for k in ("受阻", "卡住", "等客户", "阻塞")):
+                        store.set_blocked(int(project_id), "todo", t["id"], True, "Agent 根据项目材料判断该待办受阻")
+                        blocked.append({"node_type": "todo", "node_id": t["id"]})
+                        break
+            return {
+                "ok": True, "note_id": note_id, "briefing": briefing,
+                "checked": checked, "blocked": blocked,
+            }
+        except Exception as e:
+            logger.exception("项目 Agent 执行失败")
+            return {"ok": False, "error": str(e)}
+
+    def export_project_html(self, project_id: int) -> dict:
+        """发布给团队：单文件 HTML，只含已确认进度"""
+        try:
+            from src.storage.project_exporter import render_project_html
+            from src.main import get_app_root
+
+            detail = self._projects().project_detail(int(project_id))
+            if not detail:
+                return {"ok": False, "error": "项目不存在"}
+            # 发布件不含草案
+            detail.pop("draft", None)
+            html_text = render_project_html(detail)
+            export_dir = get_app_root() / "data" / "exports"
+            export_dir.mkdir(parents=True, exist_ok=True)
+            name = (detail.get("project") or {}).get("name") or "project"
+            safe = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in name)[:40]
+            filename = f"export_project_{int(project_id)}_{safe}.html"
+            path = export_dir / filename
+            path.write_text(html_text, encoding="utf-8")
+            return {"ok": True, "path": str(path), "filename": filename, "html": html_text}
+        except Exception as e:
+            logger.exception("导出项目发布件失败")
+            return {"ok": False, "error": str(e)}
+
+    def get_project_publish_preview(self, project_id: int) -> dict:
+        """团队发布页预览数据（已确认节点）"""
+        try:
+            from src.storage.project_exporter import render_gantt_svg
+
+            detail = self._projects().project_detail(int(project_id))
+            if not detail:
+                return {"ok": False, "error": "项目不存在"}
+            detail.pop("draft", None)
+            detail.pop("unlinked_todos", None)
+            detail.pop("unlinked_notes", None)
+            detail.pop("sessions", None)
+            detail["gantt_svg"] = render_gantt_svg(detail.get("gantt") or [])
+            detail["ok"] = True
+            return detail
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
     def shutdown(self) -> None:
         try:
             self._engine.shutdown()
