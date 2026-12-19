@@ -261,6 +261,16 @@ CREATE TABLE IF NOT EXISTS project_match_rules (
     created_at      TEXT NOT NULL
 );
 
+-- 项目文件：拆分前由个人附上或指向本机路径，Agent 先读这些文件
+CREATE TABLE IF NOT EXISTS project_files (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id  INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    path        TEXT DEFAULT '',
+    content     TEXT DEFAULT '',
+    created_at  TEXT NOT NULL
+);
+
 -- 拆分草案：确认前单独保存，不占用 todos
 CREATE TABLE IF NOT EXISTS project_breakdown_drafts (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -291,6 +301,7 @@ CREATE INDEX IF NOT EXISTS idx_milestones_project ON project_milestones(project_
 CREATE INDEX IF NOT EXISTS idx_subtasks_todo ON todo_subtasks(todo_id);
 CREATE INDEX IF NOT EXISTS idx_block_feedback_node ON project_block_feedback(project_id, node_type, node_id);
 CREATE INDEX IF NOT EXISTS idx_match_rules_project ON project_match_rules(project_id);
+CREATE INDEX IF NOT EXISTS idx_project_files_project ON project_files(project_id);
 """
 
 
@@ -390,6 +401,8 @@ class Database:
             ("todos", "blocked", "INTEGER DEFAULT 0"),
             ("notes", "tags", "TEXT DEFAULT ''"),
             ("notes", "project_id", "INTEGER"),
+            ("projects", "background", "TEXT DEFAULT ''"),
+            ("projects", "background_analysis", "TEXT DEFAULT ''"),
         ]
         for table, column, col_type in migrations:
             try:
@@ -1657,7 +1670,8 @@ class Database:
 
     def query_projects(self, include_archived: bool = False) -> list[dict]:
         """查询项目列表"""
-        sql = ("SELECT id, name, color, icon, description, created_at, updated_at, archived "
+        sql = ("SELECT id, name, color, icon, description, created_at, updated_at, archived, "
+               "COALESCE(background, ''), COALESCE(background_analysis, '') "
                "FROM projects " + ("" if include_archived else "WHERE archived = 0 ") +
                "ORDER BY created_at ASC")
         with self._cursor() as cur:
@@ -1668,11 +1682,13 @@ class Database:
             "icon": r[3] or "📁", "description": r[4] or "",
             "created_at": r[5] or "", "updated_at": r[6] or "",
             "archived": bool(r[7]),
+            "background": r[8] or "",
+            "background_analysis": r[9] or "",
         } for r in rows]
 
     def update_project(self, project_id: int, fields: dict) -> bool:
         """更新项目字段"""
-        allowed = {"name", "color", "icon", "description", "archived"}
+        allowed = {"name", "color", "icon", "description", "archived", "background", "background_analysis"}
         sets = []
         vals = []
         for k in allowed:

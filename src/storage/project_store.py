@@ -85,8 +85,10 @@ class ProjectStore:
         draft = self.get_draft(project_id)
         unlinked_todos = self.query_unlinked_todos()
         unlinked_notes = self.query_unlinked_notes()
+        files = self.query_files(project_id)
         return {
             "project": project,
+            "files": files,
             "milestones": milestones,
             "todos": todos,
             "notes": notes,
@@ -547,6 +549,53 @@ class ProjectStore:
         items.sort(key=lambda x: x["seconds"], reverse=True)
         return items
 
+    # ---------- 项目文件与背景 ----------
+
+    def query_files(self, project_id: int) -> list[dict]:
+        with self._db._cursor() as cur:
+            cur.execute(
+                """SELECT id, project_id, name, path, content, created_at
+                   FROM project_files WHERE project_id = ? ORDER BY id ASC""",
+                (project_id,),
+            )
+            rows = cur.fetchall()
+        return [{
+            "id": r[0], "project_id": r[1], "name": r[2] or "",
+            "path": r[3] or "", "content": r[4] or "",
+            "created_at": r[5] or "",
+        } for r in rows]
+
+    def add_file(self, project_id: int, name: str, path: str = "",
+                 content: str = "") -> int:
+        name = (name or "").strip() or "未命名文件"
+        with self._db._cursor() as cur:
+            cur.execute(
+                """INSERT INTO project_files (project_id, name, path, content, created_at)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (project_id, name[:200], path or "", content or "", _now()),
+            )
+            return cur.lastrowid
+
+    def delete_file(self, file_id: int) -> bool:
+        with self._db._cursor() as cur:
+            cur.execute("DELETE FROM project_files WHERE id = ?", (file_id,))
+            return cur.rowcount > 0
+
+    def set_background(self, project_id: int, background: str) -> bool:
+        return self._db.update_project(project_id, {"background": background or ""})
+
+    def set_background_analysis(self, project_id: int, analysis: str) -> bool:
+        return self._db.update_project(project_id, {"background_analysis": analysis or ""})
+
+    def has_breakdown_sources(self, project_id: int) -> bool:
+        project = self.get_project(project_id) or {}
+        if (project.get("background") or "").strip():
+            return True
+        for f in self.query_files(project_id):
+            if (f.get("content") or "").strip() or (f.get("name") or "").strip():
+                return True
+        return False
+
     # ---------- 拆分草案 ----------
 
     def get_draft(self, project_id: int) -> dict | None:
@@ -731,8 +780,15 @@ class ProjectStore:
             t["subtasks"] = self.query_subtasks(t["id"])
         ocr = self._query_matched_ocr(project_id, limit=12)
         reports = self._recent_reports(limit=3)
+        files = [{
+            "name": f["name"], "path": f["path"],
+            "content": (f.get("content") or "")[:8000],
+        } for f in self.query_files(project_id)]
         return {
             "project": project,
+            "background": (project.get("background") or "").strip(),
+            "background_analysis": (project.get("background_analysis") or "").strip(),
+            "files": files,
             "milestones": self.query_milestones(project_id),
             "todos": todos,
             "notes": [{"content": n["content"], "source": n["source"]} for n in notes],

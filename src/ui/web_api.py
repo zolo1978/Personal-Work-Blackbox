@@ -1977,9 +1977,56 @@ class BlackboxAPI:
             logger.exception("确认拆分失败")
             return {"ok": False, "error": str(e)}
 
-    def request_breakdown(self, project_id: int, current_draft: list | None = None) -> dict:
-        """请 Agent 拆分：异步生成草案，不写正式任务"""
+    def set_project_background(self, project_id: int, background: str) -> dict:
         try:
+            ok = self._projects().set_background(int(project_id), background or "")
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def attach_project_file(self, project_id: int, path: str = "",
+                            name: str = "", content: str = "") -> dict:
+        """附上或指向一份项目文件。确认前只作为拆分材料。"""
+        try:
+            from src.ai.project_breakdown import read_project_file
+
+            path = (path or "").strip()
+            name = (name or "").strip()
+            content = content or ""
+            if path and not content:
+                name, content = read_project_file(path)
+            if not name and not content:
+                return {"ok": False, "error": "请选择文件或填写路径"}
+            fid = self._projects().add_file(int(project_id), name or path, path, content)
+            return {"ok": True, "id": fid, "name": name or path}
+        except Exception as e:
+            logger.exception("附上项目文件失败")
+            return {"ok": False, "error": str(e)}
+
+    def pick_and_attach_project_file(self, project_id: int) -> dict:
+        """弹出打开对话框，指向本机项目文件并读取正文"""
+        path = self._pick_open_path((
+            "文本与文档 (*.txt;*.md;*.csv;*.json;*.yml;*.yaml)",
+            "所有文件 (*.*)",
+        ))
+        if not path:
+            return {"ok": False, "cancelled": True}
+        return self.attach_project_file(int(project_id), path=path)
+
+    def remove_project_file(self, file_id: int) -> dict:
+        try:
+            ok = self._projects().delete_file(int(file_id))
+            return {"ok": ok}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def request_breakdown(self, project_id: int, current_draft: list | None = None) -> dict:
+        """请 Agent 拆分：先读文件和背景，只生成草案，不写正式任务"""
+        try:
+            store = self._projects()
+            if not store.has_breakdown_sources(int(project_id)):
+                from src.ai.project_breakdown import NEED_SOURCES_MSG
+                return {"task_id": "", "error": NEED_SOURCES_MSG, "need_sources": True}
             with self._lock:
                 self._task_seq += 1
                 task_id = f"task-{self._task_seq}"
@@ -2005,10 +2052,17 @@ class BlackboxAPI:
             rg = getattr(self._engine, "_report_generator", None)
             if rg is not None:
                 llm = getattr(rg, "_llm", None)
-            items = generate_breakdown_sync(llm, evidence, current_draft)
+            result = generate_breakdown_sync(llm, evidence, current_draft)
+            if not result.get("ok"):
+                self._set_task(task_id, status="failed", error=result.get("error") or "拆分失败")
+                return
+            items = result.get("items") or []
+            analysis = result.get("analysis") or ""
             store.save_draft(project_id, items)
+            if analysis:
+                store.set_background_analysis(project_id, analysis)
             # 确认前不写 todos / 子任务
-            self._set_task(task_id, status="done", result={"items": items})
+            self._set_task(task_id, status="done", result={"items": items, "analysis": analysis})
         except Exception as e:
             logger.exception("拆分任务失败")
             self._set_task(task_id, status="failed", error=str(e))

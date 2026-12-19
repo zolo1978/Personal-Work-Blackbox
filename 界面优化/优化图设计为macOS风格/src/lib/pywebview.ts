@@ -30,7 +30,7 @@ export interface TimeDistItem {
 
 export interface TaskStatus {
   status: "pending" | "running" | "done" | "failed"
-  result: { markdown?: string; saved_path?: string; extracted?: number; time_dist?: TimeDistItem[]; svg?: string; insights_data?: InsightsData; items?: BreakdownItem[] } | null
+  result: { markdown?: string; saved_path?: string; extracted?: number; time_dist?: TimeDistItem[]; svg?: string; insights_data?: InsightsData; items?: BreakdownItem[]; analysis?: string } | null
   error: string | null
 }
 
@@ -237,6 +237,17 @@ export interface Project {
   week_seconds?: number
   open_todo_count?: number
   blocked?: boolean
+  background?: string
+  background_analysis?: string
+}
+
+export interface ProjectFile {
+  id: number
+  project_id: number
+  name: string
+  path: string
+  content: string
+  created_at: string
 }
 
 export interface ProjectMilestone {
@@ -296,6 +307,7 @@ export interface BreakdownItem {
   start_date?: string
   milestone_id?: number | null
   milestone_name?: string
+  source?: string
 }
 
 export interface GanttNode {
@@ -312,6 +324,7 @@ export interface GanttNode {
 
 export interface ProjectDetail {
   project: Project
+  files: ProjectFile[]
   milestones: ProjectMilestone[]
   todos: ProjectTodo[]
   notes: Note[]
@@ -547,7 +560,11 @@ export interface BlackboxApi {
   save_breakdown_draft: (project_id: number, items: BreakdownItem[]) => Promise<{ ok: boolean; error?: string }>
   cancel_breakdown_draft: (project_id: number) => Promise<{ ok: boolean; error?: string }>
   confirm_breakdown: (project_id: number, items?: BreakdownItem[]) => Promise<{ ok: boolean; todos?: number[]; subtasks?: number[]; error?: string }>
-  request_breakdown: (project_id: number, current_draft?: BreakdownItem[]) => Promise<{ task_id: string; error?: string }>
+  request_breakdown: (project_id: number, current_draft?: BreakdownItem[]) => Promise<{ task_id: string; error?: string; need_sources?: boolean }>
+  set_project_background: (project_id: number, background: string) => Promise<{ ok: boolean; error?: string }>
+  attach_project_file: (project_id: number, path?: string, name?: string, content?: string) => Promise<{ ok: boolean; id?: number; name?: string; error?: string }>
+  pick_and_attach_project_file: (project_id: number) => Promise<{ ok: boolean; id?: number; name?: string; cancelled?: boolean; error?: string }>
+  remove_project_file: (file_id: number) => Promise<{ ok: boolean; error?: string }>
   run_project_agent: (project_id: number) => Promise<{ ok: boolean; briefing?: string; error?: string }>
   export_project_html: (project_id: number) => Promise<{ ok: boolean; path?: string; filename?: string; html?: string; error?: string }>
   get_project_publish_preview: (project_id: number) => Promise<ProjectDetail>
@@ -629,8 +646,12 @@ const mockNotes: Note[] = [
 // 项目 mock 数据
 let mockProjectSeq = 300
 const mockProjects: Project[] = [
-  { id: 301, name: "骨传导耳机", color: "#007AFF", icon: "🎧", description: "Q3 重点产品", created_at: "2026-08-01T09:00:00", updated_at: "2026-08-01T09:00:00", archived: false, week_seconds: 18600, open_todo_count: 2, blocked: true },
-  { id: 302, name: "对讲机 GH650", color: "#34C759", icon: "📻", description: "LTE 专网系列", created_at: "2026-07-15T09:00:00", updated_at: "2026-07-15T09:00:00", archived: false, week_seconds: 7200, open_todo_count: 1, blocked: false },
+  { id: 301, name: "骨传导耳机", color: "#007AFF", icon: "🎧", description: "Q3 重点产品", created_at: "2026-08-01T09:00:00", updated_at: "2026-08-01T09:00:00", archived: false, week_seconds: 18600, open_todo_count: 2, blocked: true, background: "客户要求 12 月底完成外观冻结并提交评审。外壳尺寸仍待客户确认。", background_analysis: "" },
+  { id: 302, name: "对讲机 GH650", color: "#34C759", icon: "📻", description: "LTE 专网系列", created_at: "2026-07-15T09:00:00", updated_at: "2026-07-15T09:00:00", archived: false, week_seconds: 7200, open_todo_count: 1, blocked: false, background: "", background_analysis: "" },
+]
+let mockFileSeq = 800
+const mockFiles: ProjectFile[] = [
+  { id: 801, project_id: 301, name: "评审清单.md", path: "评审清单.md", content: "汇总尺寸确认结果\n导出评审用图纸\n准备客户评审材料", created_at: "2026-12-18T09:00:00" },
 ]
 let mockMilestoneSeq = 400
 let mockSubtaskSeq = 500
@@ -655,6 +676,33 @@ const mockRules: ProjectRule[] = [
   { id: 601, project_id: 301, title_contains: "SolidWorks", process_name: "" },
 ]
 const mockDrafts: Record<number, BreakdownItem[]> = {}
+let mockBreakdownProjectId = 0
+function mockPoints(text: string): string[] {
+  return (text || "").split(/\n+/).map((line) => line.replace(/^[\s#*\-•\d.、)]+/, "").trim()).filter((line) => line.length >= 4).slice(0, 4)
+}
+function mockDraftFromSources(project_id: number): BreakdownItem[] {
+  const p = mockProjects.find((x) => x.id === project_id)
+  const files = mockFiles.filter((f) => f.project_id === project_id)
+  const items: BreakdownItem[] = []
+  files.forEach((f, fi) => {
+    const key = `f${fi + 1}`
+    const points = mockPoints(f.content)
+    items.push({ key, title: `落实「${f.name}」中的事项`, kind: "todo", due_date: "2026-12-28", start_date: "2026-12-20", source: `文件 ${f.name}` })
+    points.forEach((point, pi) => {
+      items.push({ key: `${key}-s${pi + 1}`, title: point, kind: "subtask", parent_key: key, due_date: "2026-12-26", source: `文件 ${f.name}：${point}` })
+    })
+  })
+  const background = (p?.background || "").trim()
+  if (background) {
+    const key = "bg1"
+    const points = mockPoints(background)
+    items.push({ key, title: "按项目背景推进交付", kind: "todo", due_date: "2026-12-30", start_date: "2026-12-20", source: "项目背景" })
+    ;(points.length ? points : [background.slice(0, 40)]).forEach((point, pi) => {
+      items.push({ key: `${key}-s${pi + 1}`, title: point, kind: "subtask", parent_key: key, due_date: "2026-12-28", source: `项目背景：${point}` })
+    })
+  }
+  return items
+}
 mockNotes[0].project_id = 301
 function mockGantt(pid: number): GanttNode[] {
   const nodes: GanttNode[] = []
@@ -670,7 +718,8 @@ function mockDetail(pid: number): ProjectDetail {
   const todos = mockProjectTodos.filter((t) => t.project_id === pid)
   const blocked = mockMilestones.some((m) => m.project_id === pid && m.blocked) || todos.some((t) => t.blocked || (t.subtasks || []).some((s) => s.blocked))
   return {
-    project, milestones: mockMilestones.filter((m) => m.project_id === pid), todos,
+    project, files: mockFiles.filter((f) => f.project_id === pid),
+    milestones: mockMilestones.filter((m) => m.project_id === pid), todos,
     notes: mockNotes.filter((n) => !n.deleted_at && n.project_id === pid),
     sessions: [{ id: 1, start_time: "2026-12-18T10:00:00", process_name: "sldworks.exe", window_title: "耳机外壳 - SolidWorks", active_seconds: 5400, category: "工程设计" }],
     rules: mockRules.filter((r) => r.project_id === pid),
@@ -742,8 +791,9 @@ const mockApi: BlackboxApi = {
       return { status: "done" as const, result: { time_dist: mockTimeDist, svg: mockDonutSvg }, error: null }
     }
     if (task_id === "breakdown-mock") {
-      const items = Object.values(mockDrafts)[0] || []
-      return { status: "done" as const, result: { items }, error: null }
+      const items = mockDrafts[mockBreakdownProjectId] || []
+      const analysis = mockProjects.find((p) => p.id === mockBreakdownProjectId)?.background_analysis || ""
+      return { status: "done" as const, result: { items, analysis }, error: null }
     }
     return {
       status: "done" as const,
@@ -1224,12 +1274,36 @@ const mockApi: BlackboxApi = {
     delete mockDrafts[project_id]
     return { ok: true, todos, subtasks }
   },
+  set_project_background: async (project_id: number, background: string) => {
+    const p = mockProjects.find((x) => x.id === project_id)
+    if (p) p.background = background
+    return { ok: !!p }
+  },
+  attach_project_file: async (project_id: number, path = "", name = "", content = "") => {
+    mockFileSeq++
+    mockFiles.push({ id: mockFileSeq, project_id, name: name || path || "未命名文件", path, content, created_at: new Date().toISOString() })
+    return { ok: true, id: mockFileSeq, name: name || path }
+  },
+  pick_and_attach_project_file: async (_project_id: number) => {
+    return { ok: false, cancelled: true }
+  },
+  remove_project_file: async (file_id: number) => {
+    const i = mockFiles.findIndex((f) => f.id === file_id)
+    if (i >= 0) mockFiles.splice(i, 1)
+    return { ok: i >= 0 }
+  },
   request_breakdown: async (project_id: number) => {
-    mockDrafts[project_id] = [
-      { key: "d1", title: "准备客户评审材料", kind: "todo", due_date: "2026-12-28", start_date: "2026-12-20", milestone_id: 402, milestone_name: "客户评审" },
-      { key: "d1s1", title: "汇总尺寸确认结果", kind: "subtask", parent_key: "d1", due_date: "2026-12-24" },
-      { key: "d1s2", title: "导出评审用图纸", kind: "subtask", parent_key: "d1", due_date: "2026-12-26" },
-    ]
+    const p = mockProjects.find((x) => x.id === project_id)
+    const files = mockFiles.filter((f) => f.project_id === project_id)
+    if (!(p?.background || "").trim() && files.length === 0) {
+      return { task_id: "", error: "请先附上项目文件或写下项目背景。没有这些材料时，Agent 不会凭空拆分任务。", need_sources: true }
+    }
+    mockBreakdownProjectId = project_id
+    mockDrafts[project_id] = mockDraftFromSources(project_id)
+    if (p) {
+      const fileLines = files.map((f) => `- ${f.name}：${(f.content || "").replace(/\n/g, " ").slice(0, 80) || "（未能读出正文）"}`)
+      p.background_analysis = [`项目：${p.name}`, `用户背景：${p.background || "（未写）"}`, files.length ? "已读文件：" : "已读文件：无", ...fileLines].join("\n")
+    }
     return { task_id: "breakdown-mock" }
   },
   run_project_agent: async (project_id: number) => {

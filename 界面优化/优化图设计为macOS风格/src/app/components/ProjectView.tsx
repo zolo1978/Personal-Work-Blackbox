@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus, ChevronLeft, Sparkles, Share2, Check, Trash2, Bot,
 } from "lucide-react";
@@ -155,6 +155,7 @@ function ProjectDetailPane({
   const [ruleProc, setRuleProc] = useState("");
   const [editName, setEditName] = useState(p.name);
   const [editDesc, setEditDesc] = useState(p.description);
+  const [editBg, setEditBg] = useState(p.background || "");
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -176,10 +177,11 @@ function ProjectDetailPane({
         <div className="wt-card p-3 space-y-2">
           <div className="flex gap-2">
             <input className="wt-field px-2 py-1 text-[12px] flex-1" value={editName} onChange={(e) => setEditName(e.target.value)} />
-            <button className="wt-btn" onClick={async () => { await api.update_project(p.id, { name: editName, description: editDesc }); onReload(); }}>保存</button>
+            <button className="wt-btn" onClick={async () => { await api.update_project(p.id, { name: editName, description: editDesc }); await api.set_project_background(p.id, editBg); onReload(); }}>保存</button>
             <button className="wt-btn" onClick={async () => { await api.delete_project(p.id); onBack(); }}>归档</button>
           </div>
           <input className="wt-field px-2 py-1 text-[12px] w-full" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="简介" />
+          <textarea className="wt-field px-2 py-1 text-[12px] w-full min-h-[52px]" value={editBg} onChange={(e) => setEditBg(e.target.value)} placeholder="项目背景：目标、约束、客户要求。拆分任务前需要文件或这段背景。" />
           <p className="text-[11px] text-[var(--wt-text-muted)]">本周有效时长 {fmtDuration(detail.week_seconds)} · {detail.week_start} 至 {detail.week_end}</p>
         </div>
 
@@ -407,15 +409,35 @@ function BreakdownWindow({
   const [items, setItems] = useState<BreakdownItem[]>(detail.draft?.items || []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [background, setBackground] = useState(detail.project.background || "");
+  const [analysis, setAnalysis] = useState(detail.project.background_analysis || "");
+  const [files, setFiles] = useState(detail.files || []);
+  const [pathDraft, setPathDraft] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const persist = async (next: BreakdownItem[]) => {
     setItems(next);
     await api.save_breakdown_draft(projectId, next);
   };
 
+  const refreshSources = async () => {
+    const d = await api.get_project_detail(projectId);
+    if (d?.project) {
+      setFiles(d.files || []);
+      setBackground(d.project.background || "");
+      setAnalysis(d.project.background_analysis || "");
+    }
+  };
+
   const askAgent = async () => {
     setBusy(true); setErr("");
     try {
+      await api.set_project_background(projectId, background);
+      if (!background.trim() && files.length === 0) {
+        setErr("请先附上项目文件或写下项目背景。没有这些材料时，Agent 不会凭空拆分任务。");
+        setBusy(false);
+        return;
+      }
       const { task_id, error } = await api.request_breakdown(projectId, items);
       if (!task_id) { setErr(error || "无法启动拆分"); setBusy(false); return; }
       for (let i = 0; i < 60; i++) {
@@ -425,6 +447,7 @@ function BreakdownWindow({
         if (t.status === "done") {
           const next = t.result?.items || (await api.get_breakdown_draft(projectId)).items;
           setItems(next);
+          if (t.result?.analysis) setAnalysis(t.result.analysis);
           setBusy(false);
           return;
         }
@@ -439,16 +462,60 @@ function BreakdownWindow({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-      <div className="wt-card w-[560px] max-h-[86%] flex flex-col shadow-[var(--wt-shadow-popover)]">
+      <div className="wt-card w-[600px] max-h-[90%] flex flex-col shadow-[var(--wt-shadow-popover)]">
         <div className="px-3.5 py-2.5 border-b border-[var(--wt-separator)] flex items-center">
           <p className="text-[13px] font-semibold">拆分任务</p>
           <div className="flex-1" />
           <button className="wt-btn" onClick={async () => { await api.cancel_breakdown_draft(projectId); onClose(); }}>取消</button>
         </div>
         <div className="px-3.5 py-2 text-[11px] text-[var(--wt-text-muted)]">
-          Agent 只把草案放在这个窗口。确认之前，待办、甘特图、看板和团队发布件都不会出现这些条目。
+          Agent 先读项目文件和背景，再提出草案。每条都会标明来源。确认之前，待办、甘特图、看板和团队发布件都不会出现这些条目。
         </div>
-        <div className="flex-1 overflow-y-auto px-3.5 pb-2 space-y-1.5">
+        <div className="flex-1 overflow-y-auto px-3.5 pb-2 space-y-2">
+          <div className="rounded-lg bg-[var(--wt-fill)] p-2 space-y-1.5">
+            <p className="text-[11px] font-semibold text-[var(--wt-text)]">项目背景</p>
+            <textarea className="wt-field px-2 py-1 text-[12px] w-full min-h-[56px]" value={background} onChange={(e) => setBackground(e.target.value)} placeholder="写下目标、约束、客户要求。没有文件时，至少要有这段背景。" />
+            <button className="wt-btn" onClick={async () => { await api.set_project_background(projectId, background); }}>保存背景</button>
+          </div>
+          <div className="rounded-lg bg-[var(--wt-fill)] p-2 space-y-1.5">
+            <p className="text-[11px] font-semibold text-[var(--wt-text)]">项目文件</p>
+            {files.map((f) => (
+              <div key={f.id} className="flex items-center justify-between text-[12px]">
+                <span className="truncate">{f.name}{f.path && f.path !== f.name ? ` · ${f.path}` : ""}</span>
+                <button className="text-[11px] text-[var(--wt-text-muted)]" onClick={async () => { await api.remove_project_file(f.id); refreshSources(); }}>移除</button>
+              </div>
+            ))}
+            {files.length === 0 && <p className="text-[11px] text-[var(--wt-text-muted)]">还没有文件。可附上文本，或指向本机路径。</p>}
+            <div className="flex gap-1.5">
+              <input className="wt-field px-2 py-1 text-[12px] flex-1" placeholder="本机文件路径" value={pathDraft} onChange={(e) => setPathDraft(e.target.value)} />
+              <button className="wt-btn" onClick={async () => {
+                if (!pathDraft.trim()) return;
+                const r = await api.attach_project_file(projectId, pathDraft.trim());
+                if (!r.ok) setErr(r.error || "无法读取该路径");
+                setPathDraft("");
+                refreshSources();
+              }}>指向路径</button>
+              <button className="wt-btn" onClick={async () => {
+                const r = await api.pick_and_attach_project_file(projectId);
+                if (r.ok) refreshSources();
+                else if (!r.cancelled) fileRef.current?.click();
+              }}>附上文件</button>
+              <input ref={fileRef} type="file" className="hidden" onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const content = await file.text();
+                await api.attach_project_file(projectId, "", file.name, content);
+                e.target.value = "";
+                refreshSources();
+              }} />
+            </div>
+          </div>
+          {analysis && (
+            <div className="rounded-lg bg-[var(--wt-accent-bg)] p-2">
+              <p className="text-[11px] font-semibold text-[var(--wt-text)] mb-1">背景分析</p>
+              <p className="text-[11px] text-[var(--wt-text-secondary)] whitespace-pre-wrap">{analysis}</p>
+            </div>
+          )}
           {items.map((it, idx) => (
             <div key={it.key || idx} className="rounded-lg bg-[var(--wt-fill)] p-2 space-y-1">
               <input className="wt-field px-2 py-1 text-[12px] w-full" value={it.title} onChange={(e) => {
@@ -469,14 +536,15 @@ function BreakdownWindow({
                 }} />
                 <button className="wt-btn" onClick={() => persist(items.filter((_, i) => i !== idx))}>删除</button>
               </div>
+              <p className="text-[11px] text-[var(--wt-text-muted)]">依据：{it.source || "未标明来源"}</p>
             </div>
           ))}
-          {items.length === 0 && <p className="text-[12px] text-[var(--wt-text-muted)]">还没有草案。可以请 Agent 拆分，或手加一条。</p>}
+          {items.length === 0 && <p className="text-[12px] text-[var(--wt-text-muted)]">还没有草案。请先准备文件或背景，再请 Agent 拆分。</p>}
         </div>
         {err && <p className="px-3.5 text-[11px] text-[var(--wt-danger)]">{err}</p>}
         <div className="px-3.5 py-2.5 border-t border-[var(--wt-separator)] flex gap-2">
           <button className="wt-btn" disabled={busy} onClick={askAgent}>{busy ? "拆分中…" : "请 Agent 拆分"}</button>
-          <button className="wt-btn" onClick={() => persist([...items, { key: `m${Date.now()}`, title: "新条目", kind: "todo" }])}>手加一条</button>
+          <button className="wt-btn" onClick={() => persist([...items, { key: `m${Date.now()}`, title: "新条目", kind: "todo", source: "用户手加" }])}>手加一条</button>
           <div className="flex-1" />
           <button className="wt-btn wt-btn-primary" onClick={async () => {
             const r = await api.confirm_breakdown(projectId, items);

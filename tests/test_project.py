@@ -4,7 +4,12 @@ import json
 
 import pytest
 
-from src.ai.project_breakdown import fallback_draft, parse_breakdown_json
+from src.ai.project_breakdown import (
+    NEED_SOURCES_MSG,
+    fallback_draft,
+    generate_breakdown_sync,
+    parse_breakdown_json,
+)
 from src.storage.database import Database
 from src.storage.models import SessionRecord, TodoRecord
 from src.storage.project_exporter import render_gantt_svg, render_project_html
@@ -151,10 +156,32 @@ class TestBreakdownParse:
         assert items[0]["title"] == "写方案"
         assert items[0]["kind"] == "todo"
 
-    def test_fallback_has_items(self):
+    def test_fallback_without_sources_is_empty(self):
         items = fallback_draft({"project": {"name": "耳机"}, "milestones": [], "notes": [], "todos": []})
-        assert len(items) >= 2
-        assert items[0]["kind"] == "todo"
+        assert items == []
+
+    def test_no_sources_does_not_invent(self):
+        result = generate_breakdown_sync(None, {
+            "project": {"name": "耳机"}, "background": "", "files": [],
+            "milestones": [{"name": "外观冻结"}], "todos": [],
+        })
+        assert result["ok"] is False
+        assert result["need_sources"] is True
+        assert result["items"] == []
+        assert "文件" in result["error"] or "背景" in result["error"]
+
+    def test_fallback_cites_file_and_background(self):
+        items = fallback_draft({
+            "project": {"name": "耳机"},
+            "background": "客户要求本月底完成外观冻结并提交评审。",
+            "files": [{"name": "评审清单.md", "content": "汇总尺寸确认结果\n导出评审用图纸"}],
+            "todos": [],
+        })
+        assert items
+        assert all(it.get("source") for it in items)
+        sources = " ".join(it["source"] for it in items)
+        assert "评审清单.md" in sources
+        assert "项目背景" in sources
 
 
 class TestExporter:
@@ -204,3 +231,36 @@ class TestProjectAPI:
         assert r["ok"] is True
         titles = [t["title"] for t in api.get_todos(include_drafts=False)]
         assert "确认条目" in titles
+
+    def test_request_breakdown_asks_for_sources(self, db):
+        api = BlackboxAPI(_FakeEngine(db))
+        pid = db.insert_project("耳机")
+        r = api.request_breakdown(pid)
+        assert r.get("task_id") == ""
+        assert r.get("need_sources") is True
+        assert NEED_SOURCES_MSG in (r.get("error") or "")
+        assert api.get_todos(include_drafts=False) == []
+
+    def test_attach_file_then_breakdown_cites_source(self, db, tmp_path):
+        api = BlackboxAPI(_FakeEngine(db))
+        pid = db.insert_project("耳机")
+        f = tmp_path / "评审清单.md"
+        f.write_text("汇总尺寸确认结果\n导出评审用图纸\n", encoding="utf-8")
+        attached = api.attach_project_file(pid, path=str(f))
+        assert attached["ok"] is True
+        api.set_project_background(pid, "客户要求本月底提交评审材料。")
+        started = api.request_breakdown(pid)
+        assert started.get("task_id")
+        import time
+        items = []
+        for _ in range(40):
+            st = api.get_task_status(started["task_id"])
+            if st and st["status"] == "done":
+                items = (st.get("result") or {}).get("items") or []
+                break
+            if st and st["status"] == "failed":
+                raise AssertionError(st.get("error"))
+            time.sleep(0.05)
+        assert items
+        assert all(it.get("source") for it in items)
+        assert api.get_todos(include_drafts=False) == []
